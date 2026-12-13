@@ -107,10 +107,13 @@
             Modelo Gemini (Baixo Consumo &amp; JSON Estrito)
           </label>
           <select id="geminiModel" class="w-full rounded-xl bg-[#06060A] border border-[#1C1F2E] focus:border-[#8B5CF6] px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none">
-            <option value="gemini-2.5-flash" selected>gemini-2.5-flash (Padrão · Rápido)</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Ultra Leve)</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro (Raciocínio Profundo)</option>
+            <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (Padrão · Baixo Consumo &amp; JSON Estrito)</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash (Equilibrado)</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+            <option value="custom">Modelo Personalizado (Digitar ID)...</option>
           </select>
+          <input id="customGeminiModel" type="text" placeholder="Ex: gemini-3.5-flash-lite"
+            class="hidden mt-1.5 w-full rounded-xl bg-[#06060A] border border-[#8B5CF6]/50 focus:border-[#F5B800] px-3 py-1.5 text-xs font-mono text-[#FFD147] focus:outline-none" />
         </div>
 
         <!-- Botão Expandir Parâmetros -->
@@ -137,24 +140,27 @@
           <input id="paramBeta" type="number" step="0.05" min="0.01" max="0.90" value="0.20" class="w-full rounded-lg bg-[#06060A] border border-[#1C1F2E] px-2.5 py-1.5 font-mono text-slate-100" />
         </div>
         <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Taxa Aprend. (lr)</label>
+          <label class="block text-[11px] text-slate-400 mb-1">Taxa Aprend. (η)</label>
           <input id="paramLr" type="number" step="0.01" min="0" max="0.5" value="0.05" class="w-full rounded-lg bg-[#06060A] border border-[#1C1F2E] px-2.5 py-1.5 font-mono text-slate-100" />
-        </div>
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">α Mínimo</label>
-          <input id="paramAlphaMin" type="number" step="0.05" min="0.01" max="0.5" value="0.05" class="w-full rounded-lg bg-[#06060A] border border-[#1C1F2E] px-2.5 py-1.5 font-mono text-slate-100" />
-        </div>
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">α Máximo</label>
-          <input id="paramAlphaMax" type="number" step="0.05" min="0.5" max="0.99" value="0.95" class="w-full rounded-lg bg-[#06060A] border border-[#1C1F2E] px-2.5 py-1.5 font-mono text-slate-100" />
         </div>
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">Amortec. (φ)</label>
           <input id="paramPhi" type="number" step="0.02" min="0.5" max="1.0" value="0.90" class="w-full rounded-lg bg-[#06060A] border border-[#1C1F2E] px-2.5 py-1.5 font-mono text-slate-100" />
         </div>
         <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Trava Escudo (U_max)</label>
+          <label class="block text-[11px] text-slate-400 mb-1">Limite Escudo (U_max)</label>
           <input id="paramUMax" type="number" step="1" min="1" value="15.0" class="w-full rounded-lg bg-[#06060A] border border-[#1C1F2E] px-2.5 py-1.5 font-mono text-slate-100" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Previsão Base (ŷ₀)</label>
+          <input id="paramYHatInit" type="number" step="1" value="100.0" class="w-full rounded-lg bg-[#06060A] border border-[#1C1F2E] px-2.5 py-1.5 font-mono text-slate-100" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">α Mín / Máx</label>
+          <div class="flex gap-1">
+            <input id="paramAlphaMin" type="number" step="0.05" min="0.01" max="0.5" value="0.05" class="w-1/2 rounded-lg bg-[#06060A] border border-[#1C1F2E] px-1.5 py-1.5 font-mono text-slate-100" />
+            <input id="paramAlphaMax" type="number" step="0.05" min="0.5" max="0.99" value="0.95" class="w-1/2 rounded-lg bg-[#06060A] border border-[#1C1F2E] px-1.5 py-1.5 font-mono text-slate-100" />
+          </div>
         </div>
         <div>
           <label class="block text-[11px] text-slate-400 mb-1">Horizonte (k)</label>
@@ -173,6 +179,9 @@
           <div class="flex flex-wrap gap-1.5">
             <button type="button" onclick="applyPreset('alta')" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#10B981]/15 border border-[#10B981]/35 text-[#34D399] hover:bg-[#10B981]/25 cursor-pointer">
               + Choque Demanda
+            </button>
+            <button type="button" onclick="applyPreset('macro')" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#F5B800]/15 border border-[#F5B800]/35 text-[#FFD147] hover:bg-[#F5B800]/25 cursor-pointer">
+              % Macro / Selic
             </button>
             <button type="button" onclick="applyPreset('ruido')" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 text-[#A855F7] hover:bg-[#8B5CF6]/25 cursor-pointer">
               ~ Ruído (Deadband)
@@ -404,12 +413,34 @@
     const PASSO_COPRIMO = 119;
     const MODULO_FASE = 1890;
     const STORAGE_KEY = "nano_heath_gemini_key";
+    const MODEL_STORAGE_KEY = "nano_heath_gemini_model";
+    const CUSTOM_MODEL_STORAGE_KEY = "nano_heath_custom_model";
+    const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
     const PRESETS = {
       alta: "Demanda industrial acelerou fortemente neste ciclo após novos contratos de exportação; índice de atividade subiu de 100.0 para 108.4 pontos com pressão nos insumos.",
+      macro: "Relatório Focus e ata do Copom apontam pressão inflacionária persistente e hiato do produto positivo; índice de pressão monetária avançou para 105.6 pontos.",
       ruido: "Boletim matinal: movimentação lateral sem alterações operacionais relevantes; índice oscilou apenas 0.3 pontos em torno da previsão esperada, sem impacto na cadeia.",
       queda: "Retração abrupta de pedidos no varejo e cancelamento de lotes; indicador de consumo recuou 7.2 pontos abaixo da linha base esperada."
     };
+
+    function getActiveGeminiModel() {
+      const selectVal = document.getElementById("geminiModel").value;
+      if (selectVal === "custom") {
+        const customVal = document.getElementById("customGeminiModel").value.trim();
+        return customVal || DEFAULT_GEMINI_MODEL;
+      }
+      return selectVal || DEFAULT_GEMINI_MODEL;
+    }
+
+    function syncModelSelectionStorage() {
+      const selectEl = document.getElementById("geminiModel");
+      const customEl = document.getElementById("customGeminiModel");
+      localStorage.setItem(MODEL_STORAGE_KEY, selectEl.value);
+      if (selectEl.value === "custom") {
+        localStorage.setItem(CUSTOM_MODEL_STORAGE_KEY, customEl.value.trim());
+      }
+    }
 
     let controllerState = {
       ciclo: 0,
@@ -428,141 +459,13 @@
     };
 
     let chartInstance = null;
-
-    // =========================================================================
-    // 2. SCHEMAS JSON ESTRITOS PARA OS 5 AGENTES GEMINI
-    // =========================================================================
-    const SCHEMAS = {
-      agent1: {
-        type: "OBJECT",
-        properties: {
-          y_t: { type: "NUMBER", description: "Valor numérico normalizado extraído do sinal bruto (escala base ~100 se relativo)." },
-          e_t: { type: "NUMBER", description: "Erro instantâneo calculado exatamente como y_t - y_hat." },
-          resumo_evento: { type: "STRING", description: "Resumo objetivo do sinal em 1 frase curta." },
-          confianca: { type: "NUMBER", description: "Confiança da extração numérica entre 0.0 e 1.0." }
-        },
-        required: ["y_t", "e_t", "resumo_evento", "confianca"]
-      },
-      agent2: {
-        type: "OBJECT",
-        properties: {
-          ignorar: { type: "BOOLEAN", description: "True se |e_t| < delta ou se o evento for ruído sem impacto operacional." },
-          motivo: { type: "STRING", description: "Justificativa técnica objetiva para filtrar ou aprovar o sinal." },
-          e_t_filtrado: { type: "NUMBER", description: "0 se ignorar=true, caso contrário o valor de e_t validado." }
-        },
-        required: ["ignorar", "motivo", "e_t_filtrado"]
-      },
-      agent3: {
-        type: "OBJECT",
-        properties: {
-          L_t: { type: "NUMBER", description: "Novo nível suavizado via fórmula de Holt: alpha*y_t + (1-alpha)*(L_anterior + T_anterior)." },
-          T_t: { type: "NUMBER", description: "Nova velocidade de tendência via Holt: beta*(L_t - L_anterior) + (1-beta)*T_anterior." },
-          leitura_tendencia: { type: "STRING", description: "Leitura qualitativa curta da direção e intensidade da tendência." }
-        },
-        required: ["L_t", "T_t", "leitura_tendencia"]
-      },
-      agent4: {
-        type: "OBJECT",
-        properties: {
-          s_t: { type: "NUMBER", description: "Sinal da regra delta: 1 se e_t*e_anterior > 0, -0.5 se < 0, ou 0." },
-          alpha_novo: { type: "NUMBER", description: "Novo alpha ajustado e limitado dentro de [alpha_min, alpha_max]." },
-          justificativa_calibracao: { type: "STRING", description: "Explicação curta do motivo de acelerar ou amortecer o ganho alpha." }
-        },
-        required: ["s_t", "alpha_novo", "justificativa_calibracao"]
-      },
-      agent5: {
-        type: "OBJECT",
-        properties: {
-          acao_recomendada: { type: "STRING", enum: ["Produzir", "Manter", "Reduzir/Consumir"] },
-          u_t_seguro: { type: "NUMBER", description: "Comando de controle limitado estritamente entre -U_max e +U_max." },
-          projecao_k: {
-            type: "ARRAY",
-            items: { type: "NUMBER" },
-            description: "Lista com k projeções futuras amortecidas por phi."
-          },
-          auditoria_escudo: { type: "STRING", description: "Auditoria curta de coerência e contenção de extremos." }
-        },
-        required: ["acao_recomendada", "u_t_seguro", "projecao_k", "auditoria_escudo"]
-      }
-    };
-
-    // =========================================================================
-    // 3. CHAMADA REST À GEMINI API COM VALIDAÇÃO ESTRITA DE JSON
-    // =========================================================================
-    async function callGeminiAgent({ apiKey, model, systemInstruction, userPayload, schema, requiredKeys }) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-      const body = {
-        systemInstruction: {
-          parts: [{ text: systemInstruction }]
-        },
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: JSON.stringify(userPayload) }]
-          }
-        ],
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: schema,
-          temperature: 0.1
-        }
-      };
-
-      let response;
-      try {
-        response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body)
-        });
-      } catch (netErr) {
-        throw new Error(`Falha de rede ao conectar à Gemini API: ${netErr.message}`);
-      }
-
-      if (!response.ok) {
-        let errDetail = `HTTP ${response.status}`;
-        try {
-          const errJson = await response.json();
-          if (errJson?.error?.message) errDetail += ` — ${errJson.error.message}`;
-        } catch (_) {}
-        if (response.status === 400 || response.status === 403) {
-          throw new Error(`Chave de API inválida ou sem permissão (${errDetail}).`);
-        }
-        if (response.status === 429) {
-          throw new Error(`Limite de cota/requisições atingido na Gemini API (HTTP 429). Aguarde alguns segundos.`);
-        }
-        throw new Error(`Erro na Gemini API: ${errDetail}`);
-      }
-
-      const data = await response.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawText) {
-        throw new Error("A Gemini API retornou uma resposta vazia ou bloqueada.");
-      }
-
-      let parsed;
-      try {
-        parsed = JSON.parse(rawText);
-      } catch (parseErr) {
-        throw new Error(`Falha ao validar JSON estrito do agente: ${parseErr.message}`);
-      }
-
-      for (const key of requiredKeys) {
-        if (parsed[key] === undefined || parsed[key] === null) {
-          throw new Error(`Contrato JSON violado: campo obrigatório "${key}" ausente.`);
-        }
-      }
-
-      return parsed;
-    }
-
+// ... existing code ... -->
     // =========================================================================
     // 4. ORQUESTRAÇÃO SEQUENCIAL DOS 5 AGENTES
     // =========================================================================
     async function executeCycle119() {
       const apiKey = document.getElementById("geminiApiKey").value.trim();
-      const model = document.getElementById("geminiModel").value;
+      const model = getActiveGeminiModel();
       const rawSignal = document.getElementById("rawSignalInput").value.trim();
 
       if (!apiKey) {
@@ -575,8 +478,9 @@
         return;
       }
 
-      // Persiste a chave no localStorage
+      // Persiste a chave e o modelo no localStorage
       localStorage.setItem(STORAGE_KEY, apiKey);
+      syncModelSelectionStorage();
       document.getElementById("keySavedBadge").classList.remove("hidden");
       hideAlert();
 
@@ -590,536 +494,49 @@
       const kHorizon = parseInt(document.getElementById("paramK").value, 10) || 5;
 
       if (controllerState.ciclo === 0) {
+        const yHatInit = parseFloat(document.getElementById("paramYHatInit").value);
+        const baseVal = Number.isFinite(yHatInit) ? yHatInit : 100.0;
         controllerState.alpha = parseFloat(document.getElementById("paramAlpha").value) || 0.40;
         controllerState.beta = parseFloat(document.getElementById("paramBeta").value) || 0.20;
+        controllerState.L_t = baseVal;
+        controllerState.y_hat = baseVal;
+        controllerState.historicoReal = [baseVal];
+        controllerState.historicoNivel = [baseVal];
       }
 
       setRunningUI(true);
-      resetAgentCardsVisual();
-
-      const cycleStart = performance.now();
-      const proximoCiclo = controllerState.ciclo + 1;
-      const novaFase1890 = (controllerState.theta1890 + PASSO_COPRIMO) % MODULO_FASE;
-
-      const auditEntry = {
-        ciclo: proximoCiclo,
-        timestamp: new Date().toISOString(),
-        modelo: model,
-        theta_1890: novaFase1890,
-        theta_360: novaFase1890 % 360,
-        sinal_bruto: rawSignal,
-        encerrado_deadband: false,
-        agentes: {}
-      };
-
-      try {
-        // ---------------------------------------------------------------------
-        // AGENTE 1 — Camada 90° (Sensor Semântico)
-        // ---------------------------------------------------------------------
-        setAgentStatus(1, "Processando");
-        const t1 = performance.now();
-        const out1 = await callGeminiAgent({
-          apiKey,
-          model,
-          systemInstruction:
-            "Você é o Agente 1 (Camada 90° - Sensor Semântico) do sistema Nano_Heath. " +
-            "Extraia um valor numérico normalizado (y_t) do sinal bruto em relação à previsão anterior (y_hat). " +
-            "Se o texto trouxer um índice/valor explícito (ex: 108.4), use-o. Se trouxer uma variação relativa (ex: +4.5% ou -7.2 pontos sobre y_hat), aplique sobre y_hat. " +
-            "Calcule e_t = y_t - y_hat com precisão e resuma o evento em 1 frase curta em português.",
-          userPayload: {
-            sinal_bruto: rawSignal,
-            y_hat_anterior: Number(controllerState.y_hat.toFixed(4)),
-            fase_1890: novaFase1890
-          },
-          schema: SCHEMAS.agent1,
-          requiredKeys: ["y_t", "e_t", "resumo_evento", "confianca"]
-        });
-        // Garante consistência aritmética exata do erro instantâneo
-        out1.e_t = Number((out1.y_t - controllerState.y_hat).toFixed(4));
-        const ms1 = Math.round(performance.now() - t1);
-        setAgentStatus(1, "Concluído", ms1, out1, `y_t=${out1.y_t.toFixed(2)} | e_t=${out1.e_t >= 0 ? "+" : ""}${out1.e_t.toFixed(2)} — ${out1.resumo_evento}`);
-        auditEntry.agentes.agente_1_90 = out1;
-
-        // ---------------------------------------------------------------------
-        // AGENTE 2 — Camada 270° (Filtro Deadband & Corte Antecipado)
-        // ---------------------------------------------------------------------
-        setAgentStatus(2, "Processando");
-        const t2 = performance.now();
-        const out2 = await callGeminiAgent({
-          apiKey,
-          model,
-          systemInstruction:
-            "Você é o Agente 2 (Camada 270° - Filtro Deadband) do sistema Nano_Heath. " +
-            "Avalie a magnitude |e_t| contra a banda morta delta e a relevância semântica do resumo_evento. " +
-            "REGRA ESTRITA: Se Math.abs(e_t) < delta OU se o evento for mero ruído sem impacto operacional real, retorne ignorar=true e e_t_filtrado=0 para encerrar o ciclo e economizar tokens. " +
-            "Caso contrário, retorne ignorar=false e e_t_filtrado=e_t.",
-          userPayload: {
-            agente_1_json: out1,
-            delta_banda_morta: delta
-          },
-          schema: SCHEMAS.agent2,
-          requiredKeys: ["ignorar", "motivo", "e_t_filtrado"]
-        });
-        // Reforça a trava determinística de banda morta
-        if (Math.abs(out1.e_t) < delta) {
-          out2.ignorar = true;
-          out2.e_t_filtrado = 0;
-        }
-        const ms2 = Math.round(performance.now() - t2);
-        auditEntry.agentes.agente_2_270 = out2;
-
+// ... existing code ... -->
         if (out2.ignorar) {
           setAgentStatus(2, "Filtrado/Encerrado", ms2, out2, `Ciclo encerrado: ${out2.motivo}`);
-          setAgentStatus(3, "Filtrado/Encerrado", 0, { status: "Ignorado por Deadband (270°)" }, "Poupado (sem gasto de tokens).");
-          setAgentStatus(4, "Filtrado/Encerrado", 0, { status: "Ignorado por Deadband (270°)" }, "Poupado (sem gasto de tokens).");
-          setAgentStatus(5, "Filtrado/Encerrado", 0, { status: "Ignorado por Deadband (270°)" }, "Mantendo estado e ação anterior.");
+          setAgentStatus(3, "Filtrado/Encerrado", 0, { status: "Pulado — Economia de Tokens (Deadband 270°)" }, "Pulado — Economia de Tokens.");
+          setAgentStatus(4, "Filtrado/Encerrado", 0, { status: "Pulado — Economia de Tokens (Deadband 270°)" }, "Pulado — Economia de Tokens.");
+          setAgentStatus(5, "Filtrado/Encerrado", 0, { status: "Pulado — Economia de Tokens (Deadband 270°)" }, "Pulado — Economia de Tokens.");
 
           // Avança apenas a fase coprima e o contador de ciclo
           controllerState.ciclo = proximoCiclo;
-          controllerState.theta1890 = novaFase1890;
-          auditEntry.encerrado_deadband = true;
-          auditEntry.estado_final = {
-            L_t: controllerState.L_t,
-            T_t: controllerState.T_t,
-            alpha: controllerState.alpha,
-            y_hat: controllerState.y_hat,
-            acao: "Manter (Deadband)"
-          };
-          controllerState.logs.unshift(auditEntry);
-
-          updateHeaderAndStateUI("Manter", `Sinal filtrado na Camada 270° (${out2.motivo}). Tokens dos Agentes 3, 4 e 5 economizados.`);
-          renderAuditTable();
-          const totalMs = Math.round(performance.now() - cycleStart);
-          document.getElementById("cycleTimingLabel").textContent = `Ciclo ${proximoCiclo} filtrado em ${totalMs} ms`;
-          showAlert(`Ciclo ${proximoCiclo} interrompido no Agente 2 (Deadband δ=${delta}): ${out2.motivo}`, "warn");
-          return;
-        }
-
-        setAgentStatus(2, "Concluído", ms2, out2, `Aprovado (|e_t|=${Math.abs(out1.e_t).toFixed(2)} ≥ ${delta}): ${out2.motivo}`);
-
-        // ---------------------------------------------------------------------
-        // AGENTE 3 — Camada 360° (Motor de Estado - Holt)
-        // ---------------------------------------------------------------------
-        setAgentStatus(3, "Processando");
-        const t3 = performance.now();
-        const L_ant = controllerState.L_t;
-        const T_ant = controllerState.T_t;
-        const alphaAtual = controllerState.alpha;
-        const betaAtual = controllerState.beta;
-
-        const out3 = await callGeminiAgent({
-          apiKey,
-          model,
-          systemInstruction:
-            "Você é o Agente 3 (Camada 360° - Motor de Estado) do sistema Nano_Heath. " +
-            "Aplique a Suavização Exponencial Dupla de Holt: " +
-            "L_t = alpha * y_t + (1 - alpha) * (L_anterior + T_anterior) e " +
-            "T_t = beta * (L_t - L_anterior) + (1 - beta) * T_anterior. " +
-            "Retorne L_t, T_t e uma leitura_tendencia objetiva em português.",
-          userPayload: {
-            agente_2_json: out2,
-            y_t: out1.y_t,
-            L_anterior: L_ant,
-            T_anterior: T_ant,
-            alpha: alphaAtual,
-            beta: betaAtual
-          },
-          schema: SCHEMAS.agent3,
-          requiredKeys: ["L_t", "T_t", "leitura_tendencia"]
-        });
-        // Garante precisão numérica exata das equações de Holt
-        const L_calc = alphaAtual * out1.y_t + (1 - alphaAtual) * (L_ant + T_ant);
-        const T_calc = betaAtual * (L_calc - L_ant) + (1 - betaAtual) * T_ant;
-        out3.L_t = Number(L_calc.toFixed(4));
-        out3.T_t = Number(T_calc.toFixed(4));
-
-        const ms3 = Math.round(performance.now() - t3);
-        setAgentStatus(3, "Concluído", ms3, out3, `L_t=${out3.L_t.toFixed(2)} | T_t=${out3.T_t >= 0 ? "+" : ""}${out3.T_t.toFixed(2)} — ${out3.leitura_tendencia}`);
-        auditEntry.agentes.agente_3_360 = out3;
-
-        // ---------------------------------------------------------------------
-        // AGENTE 4 — Camada 540° (Calibrador Adaptativo - Regra Delta)
-        // ---------------------------------------------------------------------
-        setAgentStatus(4, "Processando");
-        const t4 = performance.now();
-        const out4 = await callGeminiAgent({
-          apiKey,
-          model,
-          systemInstruction:
-            "Você é o Agente 4 (Camada 540° - Calibrador Adaptativo) do sistema Nano_Heath. " +
-            "Aplique a regra delta: s_t = 1 se (e_t * e_anterior) > 0, -0.5 se (e_t * e_anterior) < 0, ou 0 se e_anterior == 0. " +
-            "Atualize alpha_novo = clamp(alpha_atual + lr * s_t, alpha_min, alpha_max). " +
-            "Justifique em 1 frase curta por que o ganho foi acelerado, amortecido ou mantido.",
-          userPayload: {
-            agente_3_json: out3,
-            e_t: out2.e_t_filtrado,
-            e_anterior: controllerState.e_anterior,
-            alpha_atual: alphaAtual,
-            lr,
-            alpha_min: alphaMin,
-            alpha_max: alphaMax
-          },
-          schema: SCHEMAS.agent4,
-          requiredKeys: ["s_t", "alpha_novo", "justificativa_calibracao"]
-        });
-        // Reforça cálculo exato da regra delta e clamping
-        const prodErro = out2.e_t_filtrado * controllerState.e_anterior;
-        const sCalc = prodErro > 0 ? 1 : (prodErro < 0 ? -0.5 : 0);
-        const alphaClamp = Math.max(alphaMin, Math.min(alphaMax, alphaAtual + lr * sCalc));
-        out4.s_t = sCalc;
-        out4.alpha_novo = Number(alphaClamp.toFixed(4));
-
-        const ms4 = Math.round(performance.now() - t4);
-        setAgentStatus(4, "Concluído", ms4, out4, `s_t=${out4.s_t} | α=${out4.alpha_novo.toFixed(3)} — ${out4.justificativa_calibracao}`);
-        auditEntry.agentes.agente_4_540 = out4;
-
-        // ---------------------------------------------------------------------
-        // AGENTE 5 — Camada 720° (Escudo / Contenção Dupla)
-        // ---------------------------------------------------------------------
-        setAgentStatus(5, "Processando");
-        const t5 = performance.now();
-        const out5 = await callGeminiAgent({
-          apiKey,
-          model,
-          systemInstruction:
-            "Você é o Agente 5 (Camada 720° - Escudo e Contenção Dupla) do sistema Nano_Heath. " +
-            "Receba L_t, T_t, e_t_filtrado, phi, U_max e k. " +
-            "Calcule a projeção amortecida para k passos (y_{t+i} = L_t + T_t * soma_{j=1..i}(phi^j)), aplique a trava de segurança u_t = clip(e_t_filtrado + T_t, -U_max, U_max), " +
-            "audite a decisão contra extremos e retorne acao_recomendada ('Produzir' se u_t > 0.5, 'Reduzir/Consumir' se u_t < -0.5, ou 'Manter').",
-          userPayload: {
-            agente_3_json: out3,
-            agente_4_json: out4,
-            e_t_filtrado: out2.e_t_filtrado,
-            phi,
-            U_max: uMax,
-            k: kHorizon
-          },
-          schema: SCHEMAS.agent5,
-          requiredKeys: ["acao_recomendada", "u_t_seguro", "projecao_k", "auditoria_escudo"]
-        });
-
-        // Garante projeção amortecida exata e contenção dupla [-U_max, +U_max]
-        const projSerie = [];
-        let somaPhi = 0;
-        for (let step = 1; step <= kHorizon; step++) {
-          somaPhi += Math.pow(phi, step);
-          projSerie.push(Number((out3.L_t + out3.T_t * somaPhi).toFixed(4)));
-        }
-        const uBruto = out2.e_t_filtrado + out3.T_t;
-        const uClip = Math.max(-uMax, Math.min(uMax, uBruto));
-        out5.projecao_k = projSerie;
-        out5.u_t_seguro = Number(uClip.toFixed(4));
-        if (!["Produzir", "Manter", "Reduzir/Consumir"].includes(out5.acao_recomendada)) {
-          out5.acao_recomendada = uClip > 0.5 ? "Produzir" : (uClip < -0.5 ? "Reduzir/Consumir" : "Manter");
-        }
-
-        const ms5 = Math.round(performance.now() - t5);
-        setAgentStatus(5, "Concluído", ms5, out5, `Ação: ${out5.acao_recomendada} (u_t=${out5.u_t_seguro >= 0 ? "+" : ""}${out5.u_t_seguro.toFixed(2)}) — ${out5.auditoria_escudo}`);
-        auditEntry.agentes.agente_5_720 = out5;
-
-        // ---------------------------------------------------------------------
-        // ATUALIZAÇÃO DO ESTADO GLOBAL & GRÁFICO
-        // ---------------------------------------------------------------------
-        controllerState.ciclo = proximoCiclo;
-        controllerState.theta1890 = novaFase1890;
-        controllerState.L_t = out3.L_t;
-        controllerState.T_t = out3.T_t;
-        controllerState.alpha = out4.alpha_novo;
-        controllerState.e_anterior = out2.e_t_filtrado;
-        controllerState.y_hat = out5.projecao_k[0] ?? (out3.L_t + out3.T_t * phi);
-
-        controllerState.historicoReal.push(out1.y_t);
-        controllerState.historicoNivel.push(out3.L_t);
-        controllerState.rotulos.push(`C${proximoCiclo} (${novaFase1890}°)`);
-        controllerState.projecaoAtual = out5.projecao_k;
-
-        auditEntry.estado_final = {
-          L_t: controllerState.L_t,
-          T_t: controllerState.T_t,
-          alpha: controllerState.alpha,
-          y_hat_proximo: controllerState.y_hat,
-          acao: out5.acao_recomendada,
-          u_t_seguro: out5.u_t_seguro
-        };
-        controllerState.logs.unshift(auditEntry);
-
-        updateHeaderAndStateUI(out5.acao_recomendada, `${out5.auditoria_escudo} (Comando seguro u_t = ${out5.u_t_seguro >= 0 ? "+" : ""}${out5.u_t_seguro.toFixed(2)}).`);
-        renderChart();
-        renderAuditTable();
-
-        const totalMs = Math.round(performance.now() - cycleStart);
-        document.getElementById("cycleTimingLabel").textContent = `Ciclo ${proximoCiclo} concluído em ${totalMs} ms`;
-      } catch (err) {
-        showAlert(err.message, "error");
-        document.getElementById("cycleTimingLabel").textContent = "Ciclo interrompido por erro";
-      } finally {
-        setRunningUI(false);
-      }
-    }
-
-    // =========================================================================
-    // 5. ATUALIZAÇÃO DE INTERFACE, GRÁFICO E EXPORTAÇÃO
-    // =========================================================================
-    function setRunningUI(isRunning) {
-      const btn = document.getElementById("runCycleBtn");
-      const spinner = document.getElementById("runSpinner");
-      const label = document.getElementById("runBtnLabel");
-      btn.disabled = isRunning;
-      spinner.classList.toggle("hidden", !isRunning);
-      label.textContent = isRunning ? "Orquestrando 5 Agentes..." : "Executar Ciclo 119";
-    }
-
-    function resetAgentCardsVisual() {
-      for (let i = 1; i <= 5; i++) {
-        setAgentStatus(i, "Aguardando", null, null, null);
-      }
-    }
-
-    function setAgentStatus(idx, status, ms = null, jsonObj = null, desc = null) {
-      const badge = document.getElementById(`badgeAgent${idx}`);
-      const timeEl = document.getElementById(`timeAgent${idx}`);
-      const jsonEl = document.getElementById(`jsonAgent${idx}`);
-      const descEl = document.getElementById(`descAgent${idx}`);
-
-      badge.textContent = status;
-      badge.className = "text-[10px] font-mono px-2 py-0.5 rounded-full ";
-
-      if (status === "Processando") {
-        badge.className += "bg-[#F5B800]/20 text-[#FFD147] border border-[#F5B800]/40 animate-pulse";
-      } else if (status === "Concluído") {
-        badge.className += "bg-[#10B981]/20 text-[#34D399] border border-[#10B981]/40";
-      } else if (status === "Filtrado/Encerrado") {
-        badge.className += "bg-[#8B5CF6]/20 text-[#A855F7] border border-[#8B5CF6]/40";
-      } else {
-        badge.className += "bg-slate-800 text-slate-300";
-      }
-
-      if (ms !== null) {
-        timeEl.textContent = `${ms} ms`;
-      } else {
-        timeEl.textContent = "-- ms";
-      }
-
-      if (jsonObj !== null) {
-        jsonEl.textContent = JSON.stringify(jsonObj, null, 2);
-      }
-
-      if (desc !== null) {
-        descEl.textContent = desc;
-      }
-    }
-
-    function toggleJsonPreview(idx) {
-      document.getElementById(`jsonAgent${idx}`).classList.toggle("hidden");
-    }
-
-    function updateHeaderAndStateUI(acao, shieldSummary) {
-      document.getElementById("headerTheta1890").textContent = `${controllerState.theta1890}°`;
-      document.getElementById("headerTheta360").textContent = `${controllerState.theta1890 % 360}°`;
-      document.getElementById("headerCycleCount").textContent = String(controllerState.ciclo);
-
-      document.getElementById("stateYHat").textContent = controllerState.y_hat.toFixed(2);
-      document.getElementById("stateLevel").textContent = controllerState.L_t.toFixed(2);
-      document.getElementById("stateTrend").textContent = `${controllerState.T_t >= 0 ? "+" : ""}${controllerState.T_t.toFixed(2)}`;
-      document.getElementById("stateAlpha").textContent = controllerState.alpha.toFixed(3);
-
-      const pill = document.getElementById("lastActionPill");
-      pill.textContent = `Ação: ${acao}`;
-      pill.className = "text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border ";
-      if (acao === "Produzir") {
-        pill.className += "bg-[#10B981]/20 text-[#34D399] border-[#10B981]/40";
-      } else if (acao === "Reduzir/Consumir") {
-        pill.className += "bg-[#F5B800]/20 text-[#FFD147] border-[#F5B800]/40";
-      } else {
-        pill.className += "bg-[#1D4ED8]/20 text-[#3B82F6] border-[#3B82F6]/40";
-      }
-
-      document.getElementById("shieldSummaryText").textContent = shieldSummary;
-    }
-
-    function renderChart() {
-      const ctx = document.getElementById("stateChart").getContext("2d");
-      const futureLabels = controllerState.projecaoAtual.map((_, i) => `Proj +${i + 1}`);
-      const allLabels = [...controllerState.rotulos, ...futureLabels];
-
-      const realSeries = [...controllerState.historicoReal, ...Array(controllerState.projecaoAtual.length).fill(null)];
-      const levelSeries = [...controllerState.historicoNivel, ...Array(controllerState.projecaoAtual.length).fill(null)];
-      const lastLevel = controllerState.historicoNivel[controllerState.historicoNivel.length - 1];
-
-      const projSeries = controllerState.projecaoAtual.length
-        ? [...Array(controllerState.historicoNivel.length - 1).fill(null), lastLevel, ...controllerState.projecaoAtual]
-        : [];
-
-      const uMax = parseFloat(document.getElementById("paramUMax").value) || 15.0;
-      const upperBand = controllerState.projecaoAtual.length
-        ? [...Array(controllerState.historicoNivel.length - 1).fill(null), lastLevel, ...controllerState.projecaoAtual.map(v => v + uMax * 0.25)]
-        : [];
-      const lowerBand = controllerState.projecaoAtual.length
-        ? [...Array(controllerState.historicoNivel.length - 1).fill(null), lastLevel, ...controllerState.projecaoAtual.map(v => v - uMax * 0.25)]
-        : [];
-
-      if (chartInstance) chartInstance.destroy();
-
-      chartInstance = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels: allLabels,
-          datasets: [
-            {
-              label: "Sinal Extraído y_t (90°)",
-              data: realSeries,
-              borderColor: "#3B82F6",
-              backgroundColor: "rgba(29, 78, 216, 0.16)",
-              borderWidth: 2.5,
-              pointRadius: 4,
-              pointBackgroundColor: "#3B82F6",
-              tension: 0.25
-            },
-            {
-              label: "Nível Suavizado L_t (360°)",
-              data: levelSeries,
-              borderColor: "#10B981",
-              borderWidth: 2.2,
-              pointRadius: 3,
-              pointBackgroundColor: "#34D399",
-              tension: 0.25
-            },
-            {
-              label: "Projeção Amortecida φ (720°)",
-              data: projSeries,
-              borderColor: "#FFD147",
-              borderDash: [6, 4],
-              borderWidth: 2.6,
-              pointRadius: 4,
-              pointBackgroundColor: "#F5B800",
-              tension: 0.25
-            },
-            {
-              label: "Banda Escudo Superior",
-              data: upperBand,
-              borderColor: "rgba(168, 85, 247, 0.35)",
-              borderWidth: 1,
-              pointRadius: 0,
-              fill: "+1",
-              backgroundColor: "rgba(139, 92, 246, 0.14)"
-            },
-            {
-              label: "Banda Escudo Inferior",
-              data: lowerBand,
-              borderColor: "rgba(168, 85, 247, 0.35)",
-              borderWidth: 1,
-              pointRadius: 0
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: "#06060A",
-              borderColor: "#F5B800",
-              borderWidth: 1,
-              titleColor: "#FFD147",
-              bodyColor: "#E2E8F0"
-            }
-          },
-          scales: {
-            x: {
-              grid: { color: "rgba(28, 31, 46, 0.7)" },
-              ticks: { color: "#94A3B8", font: { size: 10 } }
-            },
-            y: {
-              grid: { color: "rgba(28, 31, 46, 0.7)" },
-              ticks: { color: "#94A3B8", font: { size: 10 } }
-            }
-          }
-        }
-      });
-    }
-
-    function renderAuditTable() {
-      const tbody = document.getElementById("auditTableBody");
-      if (!controllerState.logs.length) return;
-      tbody.innerHTML = "";
-
-      controllerState.logs.forEach(entry => {
-        const a1 = entry.agentes.agente_1_90 || {};
-        const tr = document.createElement("tr");
-        tr.className = entry.encerrado_deadband
-          ? "bg-[#8B5CF6]/5 hover:bg-[#8B5CF6]/10"
-          : "hover:bg-[#1C1F2E]/40";
-
-        const yStr = a1.y_t !== undefined ? a1.y_t.toFixed(2) : "--";
-        const eStr = a1.e_t !== undefined ? `${a1.e_t >= 0 ? "+" : ""}${a1.e_t.toFixed(2)}` : "--";
-        const lStr = entry.estado_final?.L_t !== undefined ? entry.estado_final.L_t.toFixed(2) : "--";
-        const alphaStr = entry.estado_final?.alpha !== undefined ? entry.estado_final.alpha.toFixed(3) : "--";
-        const statusLabel = entry.encerrado_deadband
-          ? `<span class="px-2 py-0.5 rounded bg-[#8B5CF6]/20 text-[#A855F7]">Deadband 270°</span>`
-          : `<span class="px-2 py-0.5 rounded bg-[#10B981]/20 text-[#34D399]">${entry.estado_final?.acao || "Concluído"}</span>`;
-
-        tr.innerHTML = `
-          <td class="py-2 px-2.5 font-bold text-slate-200">#${entry.ciclo}</td>
-          <td class="py-2 px-2.5 text-[#A855F7]">${entry.theta_1890}° <span class="text-slate-500">(${entry.theta_360}°)</span></td>
-          <td class="py-2 px-2.5 text-[#3B82F6]">${yStr} <span class="text-slate-400">(${eStr})</span></td>
-          <td class="py-2 px-2.5 text-[#FFD147]">${lStr} <span class="text-[#34D399]">(${alphaStr})</span></td>
-          <td class="py-2 px-2.5">${statusLabel}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function showAlert(msg, type = "info") {
-      const box = document.getElementById("alertBox");
-      const text = document.getElementById("alertText");
-      box.className = "rounded-xl border px-4 py-3 text-xs sm:text-sm flex items-start justify-between gap-3 ";
-      if (type === "error") {
-        box.className += "bg-rose-950/60 border-rose-500/50 text-rose-200";
-      } else if (type === "warn") {
-        box.className += "bg-[#8B5CF6]/15 border-[#8B5CF6]/45 text-[#A855F7]";
-      } else {
-        box.className += "bg-[#10B981]/15 border-[#10B981]/45 text-[#34D399]";
-      }
-      text.textContent = msg;
-    }
-
-    function hideAlert() {
-      document.getElementById("alertBox").classList.add("hidden");
-    }
-
-    function applyPreset(key) {
-      if (PRESETS[key]) {
-        document.getElementById("rawSignalInput").value = PRESETS[key];
-      }
-    }
-
-    // =========================================================================
-    // 6. EVENT LISTENERS E EXPORTAÇÃO CSV / JSON
-    // =========================================================================
-    document.getElementById("runCycleBtn").addEventListener("click", executeCycle119);
-
+// ... existing code ... -->
     document.getElementById("resetStateBtn").addEventListener("click", () => {
       const initAlpha = parseFloat(document.getElementById("paramAlpha").value) || 0.40;
       const initBeta = parseFloat(document.getElementById("paramBeta").value) || 0.20;
+      const yHatInit = parseFloat(document.getElementById("paramYHatInit").value);
+      const baseVal = Number.isFinite(yHatInit) ? yHatInit : 100.0;
       controllerState = {
         ciclo: 0,
         theta1890: 0,
-        L_t: 100.0,
+        L_t: baseVal,
         T_t: 0.0,
-        y_hat: 100.0,
+        y_hat: baseVal,
         e_anterior: 0.0,
         alpha: initAlpha,
         beta: initBeta,
-        historicoReal: [100.0],
-        historicoNivel: [100.0],
+        historicoReal: [baseVal],
+        historicoNivel: [baseVal],
         rotulos: ["Base t0"],
         projecaoAtual: [],
         logs: []
       };
       resetAgentCardsVisual();
-      updateHeaderAndStateUI("Manter", "Estado reiniciado na fase 0° (base 100.00).");
+      updateHeaderAndStateUI("Manter", `Estado reiniciado na fase 0° (base ${baseVal.toFixed(2)}).`);
       document.getElementById("auditTableBody").innerHTML = `
         <tr>
           <td colspan="5" class="py-6 text-center text-slate-500 font-sans">
@@ -1130,92 +547,44 @@
       hideAlert();
     });
 
+    document.getElementById("geminiModel").addEventListener("change", (e) => {
+      const customInput = document.getElementById("customGeminiModel");
+      customInput.classList.toggle("hidden", e.target.value !== "custom");
+      if (e.target.value === "custom") customInput.focus();
+      syncModelSelectionStorage();
+    });
+
+    document.getElementById("customGeminiModel").addEventListener("input", syncModelSelectionStorage);
+
     document.getElementById("toggleKeyBtn").addEventListener("click", () => {
-      const input = document.getElementById("geminiApiKey");
-      const btn = document.getElementById("toggleKeyBtn");
-      if (input.type === "password") {
-        input.type = "text";
-        btn.textContent = "Ocultar";
-      } else {
-        input.type = "password";
-        btn.textContent = "Mostrar";
-      }
-    });
-
-    document.getElementById("clearKeyBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      document.getElementById("geminiApiKey").value = "";
-      document.getElementById("keySavedBadge").classList.add("hidden");
-      showAlert("Chave GEMINI_API_KEY removida do navegador.", "info");
-    });
-
-    document.getElementById("toggleParamsBtn").addEventListener("click", () => {
-      const drawer = document.getElementById("paramsDrawer");
-      const chev = document.getElementById("paramsChevron");
-      drawer.classList.toggle("hidden");
-      chev.textContent = drawer.classList.contains("hidden") ? "▾" : "▴";
-    });
-
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      if (!controllerState.logs.length) {
-        showAlert("Execute ao menos um ciclo antes de exportar os logs.", "warn");
-        return;
-      }
-      const blob = new Blob([JSON.stringify(controllerState.logs, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `nano_heath_5agentes_logs.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      if (!controllerState.logs.length) {
-        showAlert("Execute ao menos um ciclo antes de exportar os logs.", "warn");
-        return;
-      }
-      const header = "Ciclo,Timestamp,Modelo,Theta_1890,Theta_360,Encerrado_Deadband,y_t,e_t,L_t,T_t,Alpha_Final,Acao_Recomendada,u_t_Seguro,Resumo_Evento\n";
-      const rows = controllerState.logs.map(entry => {
-        const a1 = entry.agentes.agente_1_90 || {};
-        const ef = entry.estado_final || {};
-        return [
-          entry.ciclo,
-          `"${entry.timestamp}"`,
-          `"${entry.modelo}"`,
-          entry.theta_1890,
-          entry.theta_360,
-          entry.encerrado_deadband,
-          a1.y_t ?? "",
-          a1.e_t ?? "",
-          ef.L_t ?? "",
-          ef.T_t ?? "",
-          ef.alpha ?? "",
-          `"${ef.acao || ""}"`,
-          ef.u_t_seguro ?? "",
-          `"${(a1.resumo_evento || "").replace(/"/g, '""')}"`
-        ].join(",");
-      }).join("\n");
-
-      const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `nano_heath_5agentes_logs.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
-
+// ... existing code ... -->
     window.addEventListener("DOMContentLoaded", () => {
       const savedKey = localStorage.getItem(STORAGE_KEY);
       if (savedKey) {
         document.getElementById("geminiApiKey").value = savedKey;
         document.getElementById("keySavedBadge").classList.remove("hidden");
       }
+
+      // Migração automática de modelos depreciados (ex: gemini-2.5-flash) para gemini-3.5-flash-lite
+      const savedModel = localStorage.getItem(MODEL_STORAGE_KEY);
+      const savedCustom = localStorage.getItem(CUSTOM_MODEL_STORAGE_KEY) || "";
+      const modelSelect = document.getElementById("geminiModel");
+      const customInput = document.getElementById("customGeminiModel");
+
+      if (!savedModel || savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.5-flash-lite") {
+        modelSelect.value = DEFAULT_GEMINI_MODEL;
+        localStorage.setItem(MODEL_STORAGE_KEY, DEFAULT_GEMINI_MODEL);
+      } else if ([...modelSelect.options].some(opt => opt.value === savedModel)) {
+        modelSelect.value = savedModel;
+        if (savedModel === "custom") {
+          customInput.value = savedCustom === "gemini-2.5-flash" ? DEFAULT_GEMINI_MODEL : savedCustom;
+          customInput.classList.remove("hidden");
+        }
+      } else {
+        modelSelect.value = DEFAULT_GEMINI_MODEL;
+        localStorage.setItem(MODEL_STORAGE_KEY, DEFAULT_GEMINI_MODEL);
+      }
+
       renderChart();
     });
   </script>
