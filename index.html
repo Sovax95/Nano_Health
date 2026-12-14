@@ -3,1036 +3,948 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nano_Heath v3.0 • Arquitetura Híbrida (Δθ=119 mod 1890)</title>
+  <title>Nano_Heath v3.0 • Arquitetura Híbrida (Δθ = 119 mod 1890)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    :root {
-      --bg: #06060A;
-      --card: #0D0E16;
-      --card2: #131522;
-      --border: #22263A;
-      --gold: #F5B800;
-      --gold-soft: rgba(245, 184, 0, 0.14);
-      --purple: #8B5CF6;
-      --purple-soft: rgba(139, 92, 246, 0.16);
-      --emerald: #10B981;
-      --emerald-soft: rgba(16, 185, 129, 0.15);
-      --royal: #2563EB;
-      --royal-soft: rgba(37, 99, 235, 0.16);
-      --danger: #EF4444;
-      --text: #F3F4F6;
-      --muted: #9CA3AF;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.45;
-      padding: 14px;
-      max-width: 860px;
-      margin: 0 auto;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #06060A;
+      color: #F3F4F6;
     }
-    header {
-      background: linear-gradient(135deg, #0D0E16 0%, #151226 100%);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-    .top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+    /* Paleta Cromática Exata das 5 Camadas */
+    .layer-90 {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.14) 0%, rgba(203, 213, 225, 0.05) 100%);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      border-left: 4px solid #8B5CF6;
     }
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .layer-270 {
+      background: linear-gradient(135deg, #090D16 0%, rgba(49, 46, 129, 0.32) 100%);
+      border: 1px solid rgba(79, 70, 229, 0.55);
+      border-left: 4px solid #4F46E5;
     }
-    .badge-119 {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      border: 2px solid var(--gold);
-      background: var(--gold-soft);
-      color: var(--gold);
-      font-weight: 800;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+    .layer-360 {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.14) 0%, rgba(249, 115, 22, 0.09) 100%);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      border-left: 4px solid #EAB308;
     }
-    h1 { font-size: 18px; color: var(--gold); letter-spacing: 0.3px; }
-    .subtitle { font-size: 12px; color: var(--muted); }
-    .memory-badge {
-      display: none;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--emerald-soft);
-      border: 1px solid var(--emerald);
-      color: #6EE7B7;
+    .layer-540 {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(148, 163, 184, 0.06) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-left: 4px solid #10B981;
     }
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
+    .layer-720 {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.16) 0%, rgba(124, 58, 237, 0.12) 55%, rgba(245, 158, 11, 0.09) 100%);
+      border: 1px solid rgba(124, 58, 237, 0.55);
+      border-left: 4px solid #2563EB;
     }
-    .pill {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card2);
-    }
-    .pill.purple { border-color: var(--purple); color: #C4B5FD; }
-    .pill.gold { border-color: var(--gold); color: var(--gold); }
-    .pill.royal { border-color: var(--royal); color: #93C5FD; }
-    .pill.emerald { border-color: var(--emerald); color: #6EE7B7; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--gold);
-      margin-bottom: 6px;
-    }
-    .row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    input, select, textarea {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--purple); }
-    textarea { min-height: 82px; resize: vertical; }
-
-    button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--card2);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      transition: 0.15s;
-    }
-    button:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary {
-      width: 100%;
-      background: linear-gradient(90deg, var(--gold), #D97706);
-      color: #06060A;
-      border: none;
-      font-weight: 800;
-      font-size: 14px;
-      padding: 12px;
-      margin-top: 8px;
-    }
-    .btn-small { padding: 6px 10px; font-size: 11px; }
-    .btn-danger { border-color: rgba(239, 68, 68, 0.5); color: #FCA5A5; }
-    .presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .error-box {
-      display: none;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid var(--danger);
-      color: #FCA5A5;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-      font-size: 12px;
-    }
-    .error-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-      font-weight: 700;
-      color: #F87171;
-    }
-
-    .state-strip {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    @media (min-width: 640px) {
-      .state-strip { grid-template-columns: repeat(4, 1fr); }
-    }
-    .metric-box {
-      background: var(--card2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .metric-label { font-size: 11px; color: var(--muted); }
-    .metric-val { font-size: 15px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 2px; }
-
-    .agents-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    @media (min-width: 640px) {
-      .agents-grid { grid-template-columns: 1fr 1fr; }
-    }
-    .agent-card {
-      background: var(--card2);
-      border: 1px solid var(--border);
-      border-left-width: 4px;
-      border-radius: 12px;
-      padding: 11px;
-    }
-    .a-90 { border-left-color: var(--purple); }
-    .a-270 { border-left-color: #6B7280; }
-    .a-360 { border-left-color: var(--gold); }
-    .a-540 { border-left-color: var(--emerald); }
-    .a-720 { border-left-color: var(--royal); }
-
-    .agent-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-    .agent-title { font-size: 13px; font-weight: 700; }
-    .engine-tag {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .status {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      background: #1F2937;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .status.running { background: var(--gold-soft); color: var(--gold); }
-    .status.done { background: var(--emerald-soft); color: var(--emerald); }
-    .status.filtered { background: var(--purple-soft); color: #C4B5FD; }
-    .status.error { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; }
-
-    .agent-json {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      color: #D1D5DB;
-      background: var(--bg);
-      border-radius: 8px;
-      padding: 8px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 145px;
-      overflow-y: auto;
-    }
-
-    .params-grid {
-      display: none;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-    .params-grid.open { display: grid; }
-    .param-item label { color: var(--muted); font-size: 11px; margin-bottom: 3px; }
-
-    .decision-banner {
-      display: none;
-      background: linear-gradient(135deg, var(--royal-soft), var(--emerald-soft));
-      border: 1px solid var(--emerald);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 12px;
-    }
-    .decision-banner h3 { font-size: 14px; color: var(--emerald); margin-bottom: 4px; }
-    .decision-banner p { font-size: 12px; color: var(--text); }
-
-    .reset-confirm-bar {
-      display: none;
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid var(--danger);
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 10px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      color: #FCA5A5;
-    }
-
-    .chart-box { position: relative; height: 225px; width: 100%; margin-top: 8px; }
-    .footer-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   </style>
 </head>
-<body>
+<body class="min-h-screen p-3 sm:p-5 max-w-5xl mx-auto">
 
-  <header>
-    <div class="top-row">
-      <div class="brand-group">
-        <div class="badge-119">119</div>
+  <!-- Cabeçalho Principal -->
+  <header class="bg-[#0D0E16] border border-[#22263A] rounded-2xl p-4 sm:p-5 mb-4 shadow-lg">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl border-2 border-[#EAB308] bg-[#EAB308]/15 text-[#EAB308] font-extrabold text-lg flex items-center justify-center shrink-0 font-mono-code">
+          119
+        </div>
         <div>
-          <h1>Nano_Heath v3.0</h1>
-          <div class="subtitle">Arquitetura Híbrida (JS Determinístico + 3 Agentes Gemini) • Δθ = 119 mod 1890</div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-[#F3F4F6] tracking-tight">
+            Nano_Heath <span class="text-[#EAB308]">v3.0</span>
+          </h1>
+          <p class="text-xs text-gray-400">
+            Arquitetura Multi-Agente Híbrida Determinístico-Semântica • Δθ = 119 mod 1890
+          </p>
         </div>
       </div>
-      <span class="memory-badge" id="memoryRestoredBadge">Memória Restaurada (Ciclo 0)</span>
+      <div class="flex items-center gap-2">
+        <span id="memoryBadge" class="hidden text-xs font-bold px-3 py-1 rounded-full bg-[#10B981]/15 border border-[#10B981] text-[#6EE7B7]">
+          Memória Ativa
+        </span>
+        <span id="modeBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-[#8B5CF6]/15 border border-[#8B5CF6] text-[#C4B5FD]">
+          Motor Híbrido Pronto
+        </span>
+      </div>
     </div>
-    <div class="pills">
-      <span class="pill purple" id="pillTheta">θ: 0° / 1890°</span>
-      <span class="pill gold" id="pillCircle">Círculo: 0°</span>
-      <span class="pill royal" id="pillCycle">Ciclo: 0</span>
-      <span class="pill emerald" id="pillSaved">Chamadas API poupadas: 0</span>
+
+    <!-- Indicadores Angulares e Telemetria Rápida -->
+    <div class="flex flex-wrap gap-2 text-xs font-semibold font-mono-code">
+      <span id="pillTheta" class="px-3 py-1.5 rounded-full bg-[#131522] border border-[#8B5CF6]/50 text-[#C4B5FD]">
+        θ: 0° / 1890°
+      </span>
+      <span id="pillCircle" class="px-3 py-1.5 rounded-full bg-[#131522] border border-[#EAB308]/50 text-[#FDE047]">
+        Círculo Base: 0°
+      </span>
+      <span id="pillCycle" class="px-3 py-1.5 rounded-full bg-[#131522] border border-[#2563EB]/50 text-[#93C5FD]">
+        Ciclo: 0
+      </span>
+      <span id="pillSaved" class="px-3 py-1.5 rounded-full bg-[#131522] border border-[#10B981]/50 text-[#6EE7B7]">
+        Chamadas API Poupadas: 0
+      </span>
     </div>
   </header>
 
-  <div class="error-box" id="errorBox">
-    <div class="error-header">
-      <span>Alerta do Sistema</span>
-      <button type="button" class="btn-small" onclick="fecharErro()">FECHAR</button>
-    </div>
-    <div id="errorText"></div>
+  <!-- Caixa de Alertas / Mensagens (Sem alert()) -->
+  <div id="alertBox" class="hidden mb-4 p-3.5 rounded-xl border text-xs flex items-center justify-between gap-3">
+    <span id="alertMsg" class="font-medium"></span>
+    <button type="button" onclick="fecharAlerta()" class="px-2.5 py-1 rounded-lg bg-black/30 hover:bg-black/50 font-bold">
+      Fechar
+    </button>
   </div>
 
-  <div class="card">
-    <label for="apiKeyInput">GEMINI_API_KEY (Salva localmente no navegador)</label>
-    <div class="row">
-      <input type="password" id="apiKeyInput" placeholder="Cole sua chave AIza..." onchange="salvarChave()" />
-      <button type="button" onclick="toggleKey()">Mostrar</button>
-      <button type="button" onclick="limparKey()">Limpar</button>
-    </div>
-
-    <label for="modelSelect">Modelo Gemini (Camadas Semânticas 90° / 270° / 720°)</label>
-    <div class="row">
-      <select id="modelSelect" onchange="trocarModelo()">
-        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Padrão • Ultra Rápido)</option>
-        <option value="gemini-3.5-flash">gemini-3.5-flash (Equilibrado)</option>
-        <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
-        <option value="custom">Modelo Personalizado...</option>
-      </select>
-    </div>
-    <div class="row" id="customModelRow" style="display:none;">
-      <input type="text" id="customModelInput" placeholder="Ex: gemini-2.5-flash-lite" onchange="salvarEstadoCompleto()" />
-    </div>
-
-    <button type="button" style="width:100%;" onclick="toggleParams()">Parâmetros do Motor Determinístico (270° / 360° / 540° / 720°)</button>
-    <div class="params-grid" id="paramsGrid">
-      <div class="param-item">
-        <label>Previsão Base (ŷ₀)</label>
-        <input type="number" step="0.1" id="pYhat" value="100" onchange="salvarEstadoCompleto()" />
-      </div>
-      <div class="param-item">
-        <label>Banda Morta δ (270°)</label>
-        <input type="number" step="0.1" id="pDelta" value="1.5" onchange="salvarEstadoCompleto()" />
-      </div>
-      <div class="param-item">
-        <label>Alpha Inicial (360°)</label>
-        <input type="number" step="0.05" id="pAlpha" value="0.4" onchange="salvarEstadoCompleto()" />
-      </div>
-      <div class="param-item">
-        <label>Beta Tendência (360°)</label>
-        <input type="number" step="0.05" id="pBeta" value="0.2" onchange="salvarEstadoCompleto()" />
-      </div>
-      <div class="param-item">
-        <label>Taxa Ajuste η (540°)</label>
-        <input type="number" step="0.01" id="pLr" value="0.05" onchange="salvarEstadoCompleto()" />
-      </div>
-      <div class="param-item">
-        <label>Amortecimento φ (720°)</label>
-        <input type="number" step="0.02" id="pPhi" value="0.90" onchange="salvarEstadoCompleto()" />
-      </div>
-      <div class="param-item">
-        <label>Limite Escudo U_max</label>
-        <input type="number" step="1" id="pUmax" value="25" onchange="salvarEstadoCompleto()" />
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <label for="signalInput">Contexto / Sinal Bruto (Fluxo Contínuo)</label>
-    <div class="presets">
-      <button type="button" class="btn-small" onclick="usarPreset(1)">1. Demanda +12%</button>
-      <button type="button" class="btn-small" onclick="usarPreset(2)">2. Confirmação +4%</button>
-      <button type="button" class="btn-small" onclick="usarPreset(3)">3. Ruído Irrelevante</button>
-      <button type="button" class="btn-small" onclick="usarPreset(4)">4. Choque Custo -11%</button>
-    </div>
-    <textarea id="signalInput" placeholder="Digite uma notícia, indicador econômico, demanda ou evento operacional..."></textarea>
-    <button type="button" class="btn-primary" id="btnRun" onclick="executarCiclo119()">Executar Ciclo 119</button>
-
-    <div class="decision-banner" id="decisionBanner">
-      <h3 id="decisionTitle">Diretriz Final (Escudo 720°)</h3>
-      <p id="decisionText"></p>
-    </div>
-  </div>
-
-  <div class="card">
-    <label>Telemetria de Estado &amp; Pipeline Híbrida de 5 Camadas</label>
-
-    <div class="state-strip">
-      <div class="metric-box">
-        <div class="metric-label">Nível Atual (L_t)</div>
-        <div class="metric-val" id="mLevel" style="color:var(--gold);">100.00</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-label">Tendência (T_t)</div>
-        <div class="metric-val" id="mTrend" style="color:var(--emerald);">+0.00</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-label">Ganho Adaptativo (α)</div>
-        <div class="metric-val" id="mAlpha" style="color:#C4B5FD;">0.400</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-label">Próxima Previsão (ŷ)</div>
-        <div class="metric-val" id="mYhat" style="color:#93C5FD;">100.00</div>
-      </div>
-    </div>
-
-    <div class="agents-grid">
-      <div class="agent-card a-90">
-        <div class="agent-top">
-          <div>
-            <span class="agent-title" style="color:#C4B5FD;">Camada 90° • Sensor</span>
-            <span class="engine-tag">Gemini + JS</span>
-          </div>
-          <span class="status" id="st-1">Aguardando</span>
+  <!-- Configuração de API Key, Modo Demo e Parâmetros -->
+  <section class="bg-[#0D0E16] border border-[#22263A] rounded-2xl p-4 sm:p-5 mb-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+      <div class="lg:col-span-6">
+        <label for="apiKeyInput" class="block text-xs font-bold text-[#EAB308] mb-1.5">
+          GEMINI_API_KEY (Opcional — Salva em <code class="text-gray-300">nh_api_key</code>)
+        </label>
+        <div class="flex gap-2">
+          <input type="password" id="apiKeyInput" placeholder="Cole sua chave AIza... ou use o Modo Demo"
+                 onchange="salvarApiKey()"
+                 class="w-full bg-[#06060A] border border-[#22263A] focus:border-[#8B5CF6] rounded-xl px-3 py-2.5 text-xs text-white outline-none" />
+          <button type="button" onclick="toggleVisibilidadeKey()" class="px-3 py-2 rounded-xl bg-[#131522] border border-[#22263A] hover:border-gray-500 text-xs font-semibold shrink-0">
+            Mostrar
+          </button>
         </div>
-        <div class="agent-json" id="out-1">Agente extrai y_t e confiança; JS calcula erro exato e_t = y_t - ŷ.</div>
       </div>
 
-      <div class="agent-card a-270">
-        <div class="agent-top">
-          <div>
-            <span class="agent-title" style="color:#D1D5DB;">Camada 270° • Deadband</span>
-            <span class="engine-tag">JS 0ms + Gemini</span>
-          </div>
-          <span class="status" id="st-2">Aguardando</span>
-        </div>
-        <div class="agent-json" id="out-2">JS corta |e_t| &lt; δ em 0ms; se passar, Gemini filtra ruído/boato.</div>
+      <div class="lg:col-span-3">
+        <label for="modelSelect" class="block text-xs font-bold text-gray-300 mb-1.5">
+          Modelo Gemini
+        </label>
+        <select id="modelSelect" onchange="salvarEstado()"
+                class="w-full bg-[#06060A] border border-[#22263A] focus:border-[#8B5CF6] rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+          <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+        </select>
       </div>
 
-      <div class="agent-card a-360">
-        <div class="agent-top">
-          <div>
-            <span class="agent-title" style="color:var(--gold);">Camada 360° • Motor Holt</span>
-            <span class="engine-tag">JS Determinístico</span>
-          </div>
-          <span class="status" id="st-3">Aguardando</span>
-        </div>
-        <div class="agent-json" id="out-3">Equação exata de nível L_t e velocidade de tendência T_t (0 tokens).</div>
-      </div>
-
-      <div class="agent-card a-540">
-        <div class="agent-top">
-          <div>
-            <span class="agent-title" style="color:var(--emerald);">Camada 540° • Calibrador</span>
-            <span class="engine-tag">JS Determinístico</span>
-          </div>
-          <span class="status" id="st-4">Aguardando</span>
-        </div>
-        <div class="agent-json" id="out-4">Regra delta s_t = sinal(e_t · e_ant) calibra α em [0.05, 0.95] (0 tokens).</div>
-      </div>
-
-      <div class="agent-card a-720" style="grid-column: 1 / -1;">
-        <div class="agent-top">
-          <div>
-            <span class="agent-title" style="color:#93C5FD;">Camada 720° • Escudo &amp; Auditoria</span>
-            <span class="engine-tag">JS Clip + Gemini Auditor</span>
-          </div>
-          <span class="status" id="st-5">Aguardando</span>
-        </div>
-        <div class="agent-json" id="out-5">JS aplica amortecimento φ e clip [-U_max, U_max]; Gemini audita coerência executiva.</div>
+      <div class="lg:col-span-3 flex gap-2">
+        <button type="button" onclick="toggleParametros()"
+                class="w-full py-2.5 px-3 rounded-xl bg-[#131522] border border-[#22263A] hover:border-[#EAB308] text-xs font-bold text-gray-200 transition">
+          ⚙ Parâmetros
+        </button>
       </div>
     </div>
-  </div>
 
-  <div class="card">
-    <label>Trajetória Real (y_t) vs. Projeção Escudo (ŷ)</label>
-    <div class="chart-box">
-      <canvas id="chartCanvas"></canvas>
-    </div>
-    <div class="footer-actions">
-      <button type="button" onclick="exportarCSV()">Exportar CSV</button>
-      <button type="button" onclick="exportarJSON()">Exportar Logs JSON</button>
-      <button type="button" class="btn-danger" onclick="pedirConfirmacaoReset()">Resetar Ciclos</button>
-    </div>
-
-    <div class="reset-confirm-bar" id="resetConfirmBar">
-      <span>Apagar toda a memória de ciclos e reiniciar fase em 0°?</span>
-      <div style="display:flex; gap:6px;">
-        <button type="button" class="btn-small btn-danger" onclick="confirmarResetSistema()">Sim, Zerar Memória</button>
-        <button type="button" class="btn-small" onclick="cancelarResetSistema()">Cancelar</button>
+    <!-- Painel de Parâmetros Ajustáveis -->
+    <div id="paramsPanel" class="hidden grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-4 pt-4 border-t border-[#22263A]">
+      <div>
+        <label class="block text-[11px] text-gray-400 mb-1">Previsão Base (ŷ₀)</label>
+        <input type="number" step="0.1" id="pYhat0" value="100.0" onchange="atualizarBaseSeZero()"
+               class="w-full bg-[#06060A] border border-[#22263A] rounded-lg px-2.5 py-2 text-xs font-mono-code text-white" />
+      </div>
+      <div>
+        <label class="block text-[11px] text-[#818CF8] mb-1">Banda Morta δ (270°)</label>
+        <input type="number" step="0.1" id="pDelta" value="1.5" onchange="salvarEstado()"
+               class="w-full bg-[#06060A] border border-[#22263A] rounded-lg px-2.5 py-2 text-xs font-mono-code text-white" />
+      </div>
+      <div>
+        <label class="block text-[11px] text-[#10B981] mb-1">α Inicial (540°)</label>
+        <input type="number" step="0.05" min="0.05" max="0.95" id="pAlpha" value="0.40" onchange="atualizarBaseSeZero()"
+               class="w-full bg-[#06060A] border border-[#22263A] rounded-lg px-2.5 py-2 text-xs font-mono-code text-white" />
+      </div>
+      <div>
+        <label class="block text-[11px] text-[#EAB308] mb-1">β Tendência (360°)</label>
+        <input type="number" step="0.05" min="0.01" max="0.95" id="pBeta" value="0.20" onchange="salvarEstado()"
+               class="w-full bg-[#06060A] border border-[#22263A] rounded-lg px-2.5 py-2 text-xs font-mono-code text-white" />
+      </div>
+      <div>
+        <label class="block text-[11px] text-[#93C5FD] mb-1">Amortec. φ (720°)</label>
+        <input type="number" step="0.05" min="0.1" max="1.0" id="pPhi" value="0.90" onchange="salvarEstado()"
+               class="w-full bg-[#06060A] border border-[#22263A] rounded-lg px-2.5 py-2 text-xs font-mono-code text-white" />
+      </div>
+      <div>
+        <label class="block text-[11px] text-[#F59E0B] mb-1">Escudo U_max (720°)</label>
+        <input type="number" step="1" min="1" id="pUmax" value="25.0" onchange="salvarEstado()"
+               class="w-full bg-[#06060A] border border-[#22263A] rounded-lg px-2.5 py-2 text-xs font-mono-code text-white" />
       </div>
     </div>
-  </div>
+  </section>
+
+  <!-- Entrada de Sinal Bruto & Presets -->
+  <section class="bg-[#0D0E16] border border-[#22263A] rounded-2xl p-4 sm:p-5 mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <label for="signalInput" class="text-xs font-bold text-[#EAB308]">
+        Contexto / Sinal Bruto
+      </label>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" onclick="aplicarPreset('alta')"
+                class="px-2.5 py-1 rounded-lg bg-[#10B981]/15 border border-[#10B981]/40 text-[#6EE7B7] hover:bg-[#10B981]/25 text-[11px] font-semibold">
+          Alta +14% (114.0)
+        </button>
+        <button type="button" onclick="aplicarPreset('ruido')"
+                class="px-2.5 py-1 rounded-lg bg-[#4F46E5]/20 border border-[#4F46E5]/50 text-[#A5B4FC] hover:bg-[#4F46E5]/30 text-[11px] font-semibold">
+          Ruído (100.4)
+        </button>
+        <button type="button" onclick="aplicarPreset('choque')"
+                class="px-2.5 py-1 rounded-lg bg-red-500/15 border border-red-500/40 text-red-300 hover:bg-red-500/25 text-[11px] font-semibold">
+          Choque -14% (86.0)
+        </button>
+        <button type="button" onclick="aplicarPreset('boato')"
+                class="px-2.5 py-1 rounded-lg bg-[#8B5CF6]/15 border border-[#8B5CF6]/40 text-[#C4B5FD] hover:bg-[#8B5CF6]/25 text-[11px] font-semibold">
+          Boato (100.2)
+        </button>
+      </div>
+    </div>
+
+    <textarea id="signalInput" rows="3"
+              placeholder="Cole aqui uma notícia, indicador financeiro, variação de demanda ou clique em um preset acima..."
+              class="w-full bg-[#06060A] border border-[#22263A] focus:border-[#8B5CF6] rounded-xl p-3 text-xs sm:text-sm text-gray-100 outline-none mb-3"></textarea>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <button type="button" id="btnRunApi" onclick="executarCiclo(false)"
+              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#EAB308] to-[#F97316] hover:opacity-95 text-[#06060A] font-extrabold text-xs sm:text-sm shadow-md transition">
+        ▶ Executar Ciclo 119 (Gemini + Núcleo JS)
+      </button>
+      <button type="button" id="btnRunDemo" onclick="executarCiclo(true)"
+              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#8B5CF6] hover:opacity-95 text-white font-extrabold text-xs sm:text-sm shadow-md transition">
+        ⚡ Modo Demo (Sem Chave • Núcleo Real)
+      </button>
+    </div>
+
+    <!-- Banner de Diretriz Executiva Final -->
+    <div id="decisionBanner" class="hidden mt-4 p-4 rounded-xl border border-[#2563EB]/60 bg-gradient-to-r from-[#2563EB]/15 via-[#7C3AED]/15 to-[#10B981]/15">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#93C5FD]">Diretriz Consolidada • Escudo 720°</span>
+        <span id="decisionBadge" class="px-3 py-0.5 rounded-full text-xs font-extrabold font-mono-code bg-[#10B981] text-[#06060A]">
+          PRODUZIR
+        </span>
+      </div>
+      <p id="decisionSummary" class="text-xs sm:text-sm text-gray-200"></p>
+    </div>
+  </section>
+
+  <!-- Painel de Estado Matemático + 5 Camadas Cromáticas -->
+  <section class="bg-[#0D0E16] border border-[#22263A] rounded-2xl p-4 sm:p-5 mb-4">
+    <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
+      Variáveis de Estado &amp; Pipeline Híbrida de 5 Camadas
+    </h2>
+
+    <!-- 4 Métricas Principais -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 font-mono-code">
+      <div class="bg-[#131522] border border-[#22263A] rounded-xl p-3">
+        <div class="text-[11px] text-gray-400">Nível Holt (L_t)</div>
+        <div id="statL" class="text-base sm:text-lg font-extrabold text-[#EAB308] mt-0.5">100.00</div>
+      </div>
+      <div class="bg-[#131522] border border-[#22263A] rounded-xl p-3">
+        <div class="text-[11px] text-gray-400">Tendência (T_t)</div>
+        <div id="statT" class="text-base sm:text-lg font-extrabold text-[#F97316] mt-0.5">+0.00</div>
+      </div>
+      <div class="bg-[#131522] border border-[#22263A] rounded-xl p-3">
+        <div class="text-[11px] text-gray-400">Ganho Delta (α_t)</div>
+        <div id="statAlpha" class="text-base sm:text-lg font-extrabold text-[#10B981] mt-0.5">0.400</div>
+      </div>
+      <div class="bg-[#131522] border border-[#22263A] rounded-xl p-3">
+        <div class="text-[11px] text-gray-400">Projeção (ŷ_{t+1})</div>
+        <div id="statYhat" class="text-base sm:text-lg font-extrabold text-[#93C5FD] mt-0.5">100.00</div>
+      </div>
+    </div>
+
+    <!-- Cards das 5 Camadas -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <!-- Camada 1: 90° (Violeta #8B5CF6 + Prata #CBD5E1) -->
+      <div class="layer-90 rounded-xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div>
+            <span class="text-xs sm:text-sm font-extrabold text-[#8B5CF6]">Camada 1 • 90°</span>
+            <span class="text-xs font-semibold text-[#CBD5E1] ml-1">Sensor Semântico</span>
+          </div>
+          <span id="badge-90" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#8B5CF6]/20 text-[#CBD5E1] border border-[#8B5CF6]/40">
+            Aguardando
+          </span>
+        </div>
+        <pre id="out-90" class="font-mono-code text-[11px] text-[#CBD5E1] bg-[#06060A]/80 rounded-lg p-2.5 overflow-x-auto whitespace-pre-wrap">Extrai y_t do contexto e calcula o erro exato e_t = y_t - ŷ.</pre>
+      </div>
+
+      <!-- Camada 2: 270° (Preto #090D16 + Índigo-Escuro/Chumbo #312E81 / #4F46E5) -->
+      <div class="layer-270 rounded-xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div>
+            <span class="text-xs sm:text-sm font-extrabold text-[#818CF8]">Camada 2 • 270°</span>
+            <span class="text-xs font-semibold text-gray-300 ml-1">Filtro Deadband</span>
+          </div>
+          <span id="badge-270" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#312E81]/60 text-[#A5B4FC] border border-[#4F46E5]/50">
+            Aguardando
+          </span>
+        </div>
+        <pre id="out-270" class="font-mono-code text-[11px] text-gray-300 bg-[#090D16] rounded-lg p-2.5 overflow-x-auto whitespace-pre-wrap">Se |e_t| &lt; δ, corta o ciclo em 0 ms e poupa chamadas de API.</pre>
+      </div>
+
+      <!-- Camada 3: 360° (Amarelo/Dourado #EAB308 + Laranja-Fogo #F97316) -->
+      <div class="layer-360 rounded-xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div>
+            <span class="text-xs sm:text-sm font-extrabold text-[#EAB308]">Camada 3 • 360°</span>
+            <span class="text-xs font-semibold text-[#F97316] ml-1">Motor de Estado Holt</span>
+          </div>
+          <span id="badge-360" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#EAB308]/20 text-[#FDE047] border border-[#F97316]/40">
+            Aguardando
+          </span>
+        </div>
+        <pre id="out-360" class="font-mono-code text-[11px] text-amber-100 bg-[#06060A]/80 rounded-lg p-2.5 overflow-x-auto whitespace-pre-wrap">Calcula nível L_t e tendência T_t via suavização dupla em JS puro.</pre>
+      </div>
+
+      <!-- Camada 4: 540° (Verde-Esmeralda #10B981 + Cinza-Prata #94A3B8) -->
+      <div class="layer-540 rounded-xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div>
+            <span class="text-xs sm:text-sm font-extrabold text-[#10B981]">Camada 4 • 540°</span>
+            <span class="text-xs font-semibold text-[#94A3B8] ml-1">Calibrador Delta</span>
+          </div>
+          <span id="badge-540" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#10B981]/20 text-[#6EE7B7] border border-[#94A3B8]/40">
+            Aguardando
+          </span>
+        </div>
+        <pre id="out-540" class="font-mono-code text-[11px] text-emerald-100 bg-[#06060A]/80 rounded-lg p-2.5 overflow-x-auto whitespace-pre-wrap">Recalibra α_t via regra delta s_t = sinal(e_t · e_ant) em [0.05, 0.95].</pre>
+      </div>
+
+      <!-- Camada 5: 720° (Azul-Royal #2563EB + Púrpura #7C3AED + Dourado #F59E0B) -->
+      <div class="layer-720 rounded-xl p-3.5 md:col-span-2">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div>
+            <span class="text-xs sm:text-sm font-extrabold text-[#60A5FA]">Camada 5 • 720°</span>
+            <span class="text-xs font-semibold text-[#C4B5FD] ml-1">Escudo de Contenção</span>
+            <span class="text-xs font-semibold text-[#F59E0B] ml-1">&amp; Auditoria</span>
+          </div>
+          <span id="badge-720" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#2563EB]/25 text-[#FDE68A] border border-[#F59E0B]/50">
+            Aguardando
+          </span>
+        </div>
+        <pre id="out-720" class="font-mono-code text-[11px] text-blue-100 bg-[#06060A]/80 rounded-lg p-2.5 overflow-x-auto whitespace-pre-wrap">Calcula ŷ_{t+1} = L_t + φ·T_t, aplica trava u_t = clip(e_t·α_t, -U_max, U_max) e emite diretriz.</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gráfico Interativo & Tabela de Histórico -->
+  <section class="bg-[#0D0E16] border border-[#22263A] rounded-2xl p-4 sm:p-5 mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-gray-400">
+        Trajetória Real (y_t) vs. Projeção Escudo (ŷ)
+      </h2>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="exportarCSV()"
+                class="px-3 py-1.5 rounded-xl bg-[#10B981]/15 border border-[#10B981]/50 text-[#6EE7B7] hover:bg-[#10B981]/25 text-xs font-bold">
+          ⬇ Exportar CSV
+        </button>
+        <button type="button" onclick="document.getElementById('csvFileInput').click()"
+                class="px-3 py-1.5 rounded-xl bg-[#2563EB]/15 border border-[#2563EB]/50 text-[#93C5FD] hover:bg-[#2563EB]/25 text-xs font-bold">
+          ⬆ Importar CSV
+        </button>
+        <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="importarCSV(event)" />
+        <button type="button" onclick="pedirReset()"
+                class="px-3 py-1.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 hover:bg-red-500/25 text-xs font-bold">
+          Resetar Ciclos
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Confirmação Inline para Reset (sem confirm()) -->
+    <div id="resetConfirmBar" class="hidden mb-3 p-3 rounded-xl bg-red-950/50 border border-red-500/60 flex flex-wrap items-center justify-between gap-2 text-xs text-red-200">
+      <span>Confirmar limpeza completa do histórico e reinício na fase 0°?</span>
+      <div class="flex gap-2">
+        <button type="button" onclick="confirmarReset()" class="px-3 py-1 rounded-lg bg-red-600 text-white font-bold">
+          Sim, Resetar
+        </button>
+        <button type="button" onclick="cancelarReset()" class="px-3 py-1 rounded-lg bg-gray-800 text-gray-200 font-semibold">
+          Cancelar
+        </button>
+      </div>
+    </div>
+
+    <!-- Canvas do Gráfico -->
+    <div class="relative w-full h-60 sm:h-64 mb-5">
+      <canvas id="telemetryChart"></canvas>
+    </div>
+
+    <!-- Tabela de Histórico dos Ciclos -->
+    <div class="overflow-x-auto border border-[#22263A] rounded-xl">
+      <table class="w-full text-left border-collapse text-xs font-mono-code">
+        <thead>
+          <tr class="bg-[#131522] text-gray-400 border-b border-[#22263A]">
+            <th class="py-2.5 px-3">Ciclo</th>
+            <th class="py-2.5 px-3">θ (1890)</th>
+            <th class="py-2.5 px-3">Status</th>
+            <th class="py-2.5 px-3">y_t</th>
+            <th class="py-2.5 px-3">L_t</th>
+            <th class="py-2.5 px-3">T_t</th>
+            <th class="py-2.5 px-3">α_t</th>
+            <th class="py-2.5 px-3">ŷ_{t+1}</th>
+            <th class="py-2.5 px-3">Ação</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody" class="divide-y divide-[#22263A]">
+          <tr>
+            <td colspan="9" class="py-4 px-3 text-center text-gray-500 font-sans">
+              Nenhum ciclo registrado ainda. Execute um ciclo via API ou clique em <strong>Modo Demo</strong>.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <script>
-    var STORAGE_STATE_KEY = "nh_estado_v3";
-    var STORAGE_API_KEY = "nh_gemini_key";
+    const STATE_KEY = 'nh_estado_v3';
+    const API_KEY_STORAGE = 'nh_api_key';
 
-    var estado = {
+    let estado = {
       ciclo: 0,
       theta: 0,
-      L: null,
-      T: 0,
-      yHat: 100,
-      eAnterior: 0,
-      alpha: 0.4,
+      L: 100.0,
+      T: 0.0,
+      alpha: 0.40,
+      yHat: 100.0,
+      eAnterior: 0.0,
+      inicializado: false,
       apiPoupadas: 0,
-      modelo: "gemini-3.5-flash-lite",
-      modeloCustom: "",
+      modelo: 'gemini-3-flash-preview',
       params: {
-        yHatInit: 100,
+        yHat0: 100.0,
         delta: 1.5,
-        alphaInit: 0.4,
-        beta: 0.2,
-        lr: 0.05,
+        alphaInit: 0.40,
+        beta: 0.20,
         phi: 0.90,
-        uMax: 25
+        uMax: 25.0
       },
-      logs: []
+      historico: []
     };
 
-    var chartInstance = null;
+    let chart = null;
 
-    function lerParamsDaUI() {
+    function lerParametros() {
       return {
-        yHatInit: parseFloat(document.getElementById("pYhat").value) || 100,
-        delta: Math.max(0, parseFloat(document.getElementById("pDelta").value) || 1.5),
-        alphaInit: Math.min(0.95, Math.max(0.05, parseFloat(document.getElementById("pAlpha").value) || 0.4)),
-        beta: Math.min(0.95, Math.max(0.01, parseFloat(document.getElementById("pBeta").value) || 0.2)),
-        lr: Math.max(0.001, parseFloat(document.getElementById("pLr").value) || 0.05),
-        phi: Math.min(1.0, Math.max(0.1, parseFloat(document.getElementById("pPhi").value) || 0.90)),
-        uMax: Math.max(1, parseFloat(document.getElementById("pUmax").value) || 25)
+        yHat0: parseFloat(document.getElementById('pYhat0').value) || 100.0,
+        delta: Math.max(0, parseFloat(document.getElementById('pDelta').value) || 1.5),
+        alphaInit: Math.min(0.95, Math.max(0.05, parseFloat(document.getElementById('pAlpha').value) || 0.40)),
+        beta: Math.min(0.95, Math.max(0.01, parseFloat(document.getElementById('pBeta').value) || 0.20)),
+        phi: Math.min(1.0, Math.max(0.1, parseFloat(document.getElementById('pPhi').value) || 0.90)),
+        uMax: Math.max(0.5, parseFloat(document.getElementById('pUmax').value) || 25.0)
       };
     }
 
-    function aplicarParamsNaUI(p) {
+    function aplicarParametrosUI(p) {
       if (!p) return;
-      document.getElementById("pYhat").value = p.yHatInit;
-      document.getElementById("pDelta").value = p.delta;
-      document.getElementById("pAlpha").value = p.alphaInit;
-      document.getElementById("pBeta").value = p.beta;
-      document.getElementById("pLr").value = p.lr;
-      document.getElementById("pPhi").value = p.phi;
-      document.getElementById("pUmax").value = p.uMax;
+      document.getElementById('pYhat0').value = p.yHat0;
+      document.getElementById('pDelta').value = p.delta;
+      document.getElementById('pAlpha').value = p.alphaInit;
+      document.getElementById('pBeta').value = p.beta;
+      document.getElementById('pPhi').value = p.phi;
+      document.getElementById('pUmax').value = p.uMax;
     }
 
-    function salvarEstadoCompleto() {
+    function atualizarBaseSeZero() {
+      const p = lerParametros();
+      estado.params = p;
+      if (estado.ciclo === 0) {
+        estado.L = p.yHat0;
+        estado.yHat = p.yHat0;
+        estado.alpha = p.alphaInit;
+        atualizarUI();
+      }
+      salvarEstado();
+    }
+
+    function salvarApiKey() {
       try {
-        estado.params = lerParamsDaUI();
-        estado.modelo = document.getElementById("modelSelect").value;
-        estado.modeloCustom = document.getElementById("customModelInput").value.trim();
-        localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(estado));
+        const key = document.getElementById('apiKeyInput').value.trim();
+        localStorage.setItem(API_KEY_STORAGE, key);
       } catch (e) {}
     }
 
-    function inicializarApp() {
+    function toggleVisibilidadeKey() {
+      const inp = document.getElementById('apiKeyInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function toggleParametros() {
+      const panel = document.getElementById('paramsPanel');
+      panel.classList.toggle('hidden');
+      panel.classList.toggle('grid');
+    }
+
+    function exibirAlerta(msg, tipo = 'error') {
+      const box = document.getElementById('alertBox');
+      const txt = document.getElementById('alertMsg');
+      box.className = 'mb-4 p-3.5 rounded-xl border text-xs flex items-center justify-between gap-3 ' +
+        (tipo === 'success'
+          ? 'bg-[#10B981]/15 border-[#10B981] text-[#6EE7B7]'
+          : 'bg-red-950/70 border-red-500 text-red-200');
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function fecharAlerta() {
+      document.getElementById('alertBox').classList.add('hidden');
+    }
+
+    function salvarEstado() {
       try {
-        var savedKey = localStorage.getItem(STORAGE_API_KEY) || "";
-        document.getElementById("apiKeyInput").value = savedKey;
+        estado.params = lerParametros();
+        estado.modelo = document.getElementById('modelSelect').value;
+        localStorage.setItem(STATE_KEY, JSON.stringify(estado));
+      } catch (e) {}
+    }
 
-        var rawState = localStorage.getItem(STORAGE_STATE_KEY);
-        if (rawState) {
-          var parsed = JSON.parse(rawState);
-          if (parsed && typeof parsed === "object") {
+    function carregarEstado() {
+      try {
+        const savedKey = localStorage.getItem(API_KEY_STORAGE) || '';
+        document.getElementById('apiKeyInput').value = savedKey;
+
+        const raw = localStorage.getItem(STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
             estado = Object.assign(estado, parsed);
-            aplicarParamsNaUI(estado.params);
-
-            var sel = document.getElementById("modelSelect");
-            var mod = estado.modelo || "gemini-3.5-flash-lite";
-            if (mod === "gemini-2.5-flash") mod = "gemini-3.5-flash-lite";
-            sel.value = mod;
-            if (mod === "custom") {
-              document.getElementById("customModelRow").style.display = "flex";
-              document.getElementById("customModelInput").value = estado.modeloCustom || "";
+            aplicarParametrosUI(estado.params);
+            if (estado.modelo) {
+              document.getElementById('modelSelect').value = estado.modelo;
             }
-
             if (estado.ciclo > 0) {
-              var badge = document.getElementById("memoryRestoredBadge");
-              badge.textContent = "Memória Restaurada (Ciclo " + estado.ciclo + ")";
-              badge.style.display = "inline-block";
-              restaurarUltimoPainel();
+              const badge = document.getElementById('memoryBadge');
+              badge.textContent = `Memória Restaurada • Ciclo ${estado.ciclo}`;
+              badge.classList.remove('hidden');
             }
           }
         }
       } catch (e) {}
-
-      atualizarPainelSuperior();
-      iniciarGrafico();
-      atualizarGrafico();
+      inicializarGrafico();
+      atualizarUI();
     }
 
-    function restaurarUltimoPainel() {
-      if (!estado.logs || !estado.logs.length) return;
-      var ultimo = estado.logs[estado.logs.length - 1];
-      if (!ultimo.camadas) return;
-      var c = ultimo.camadas;
-      if (c.c90) setAgentUI(1, "done", "Restaurado", c.c90);
-      if (c.c270) setAgentUI(2, c.c270.ignorar ? "filtered" : "done", c.c270.ignorar ? "Filtrado" : "Aprovado", c.c270);
-      if (c.c360) setAgentUI(3, "done", "JS Exato", c.c360);
-      else setAgentUI(3, "filtered", "Pulado", "Ciclo encerrado na camada 270°.");
-      if (c.c540) setAgentUI(4, "done", "JS Exato", c.c540);
-      else setAgentUI(4, "filtered", "Pulado", "Ganho α mantido.");
-      if (c.c720) {
-        setAgentUI(5, "done", "Auditado", c.c720);
-        document.getElementById("decisionTitle").textContent =
-          "Diretriz Escudo 720°: " + c.c720.acao_final + " (u_t = " + Number(c.c720.u_t).toFixed(2) + " | Próximo ŷ = " + Number(c.c720.y_hat_proximo).toFixed(2) + ")";
-        document.getElementById("decisionText").textContent = c.c720.parecer_auditoria;
-        document.getElementById("decisionBanner").style.display = "block";
-      } else {
-        setAgentUI(5, "filtered", "Pulado", "Ação: MANTER (Deadband 270°).");
+    function aplicarPreset(tipo) {
+      const box = document.getElementById('signalInput');
+      const base = estado.yHat || 100.0;
+      if (tipo === 'alta') {
+        const val = (base * 1.14).toFixed(1);
+        box.value = `Expansão forte de +14% na carteira de pedidos confirmada neste período, elevando o indicador operacional para ${val}.`;
+      } else if (tipo === 'ruido') {
+        const val = (base + 0.4).toFixed(1);
+        box.value = `Mercado operou estável sem fatos relevantes; oscilação técnica residual medida em ${val}.`;
+      } else if (tipo === 'choque') {
+        const val = (base * 0.86).toFixed(1);
+        box.value = `Choque negativo de -14% causado por encarecimento logístico e queda abrupta de demanda, derrubando o índice para ${val}.`;
+      } else if (tipo === 'boato') {
+        const val = (base + 0.2).toFixed(1);
+        box.value = `Rumores não confirmados circulam sem impacto real nas operações; indicador permanece praticamente inalterado em ${val}.`;
       }
     }
 
-    function salvarChave() {
-      try {
-        var key = document.getElementById("apiKeyInput").value.trim();
-        localStorage.setItem(STORAGE_API_KEY, key);
-      } catch (e) {}
+    function setCamadaUI(id, badgeTexto, conteudo) {
+      document.getElementById(`badge-${id}`).textContent = badgeTexto;
+      document.getElementById(`out-${id}`).textContent =
+        typeof conteudo === 'string' ? conteudo : JSON.stringify(conteudo, null, 2);
     }
 
-    function trocarModelo() {
-      var val = document.getElementById("modelSelect").value;
-      document.getElementById("customModelRow").style.display = (val === "custom") ? "flex" : "none";
-      salvarEstadoCompleto();
-    }
-
-    function obterModeloAtivo() {
-      var val = document.getElementById("modelSelect").value;
-      if (val === "custom") {
-        var custom = document.getElementById("customModelInput").value.trim();
-        return custom || "gemini-3.5-flash-lite";
-      }
-      return val;
-    }
-
-    function toggleKey() {
-      var inp = document.getElementById("apiKeyInput");
-      inp.type = (inp.type === "password") ? "text" : "password";
-    }
-
-    function limparKey() {
-      document.getElementById("apiKeyInput").value = "";
-      try { localStorage.removeItem(STORAGE_API_KEY); } catch (e) {}
-    }
-
-    function toggleParams() {
-      document.getElementById("paramsGrid").classList.toggle("open");
-    }
-
-    function mostrarErro(msg) {
-      document.getElementById("errorText").textContent = msg;
-      document.getElementById("errorBox").style.display = "block";
-    }
-
-    function fecharErro() {
-      document.getElementById("errorBox").style.display = "none";
-    }
-
-    function setAgentUI(num, statusType, statusLabel, contentObj) {
-      var st = document.getElementById("st-" + num);
-      st.className = "status " + statusType;
-      st.textContent = statusLabel;
-      if (contentObj !== null) {
-        document.getElementById("out-" + num).textContent =
-          (typeof contentObj === "string") ? contentObj : JSON.stringify(contentObj, null, 2);
-      }
-    }
-
-    function atualizarPainelSuperior() {
-      document.getElementById("pillTheta").textContent = "θ: " + estado.theta + "° / 1890°";
-      document.getElementById("pillCircle").textContent = "Círculo: " + (estado.theta % 360) + "°";
-      document.getElementById("pillCycle").textContent = "Ciclo: " + estado.ciclo;
-      document.getElementById("pillSaved").textContent = "Chamadas API poupadas: " + (estado.apiPoupadas || 0);
-
-      var nivelExibir = (estado.L === null) ? estado.yHat : estado.L;
-      document.getElementById("mLevel").textContent = Number(nivelExibir).toFixed(2);
-      var tVal = Number(estado.T || 0);
-      document.getElementById("mTrend").textContent = (tVal >= 0 ? "+" : "") + tVal.toFixed(2);
-      document.getElementById("mAlpha").textContent = Number(estado.alpha).toFixed(3);
-      document.getElementById("mYhat").textContent = Number(estado.yHat).toFixed(2);
-    }
-
-    function usarPreset(tipo) {
-      var box = document.getElementById("signalInput");
-      if (tipo === 1) {
-        box.value = "Pedidos industriais subiram 12% na semana após novos contratos firmes de exportação; índice de demanda medido em 112.0.";
-      } else if (tipo === 2) {
-        box.value = "Carteira de pedidos confirma ritmo de expansão sustentado na segunda semana consecutiva; índice avança para 116.5.";
-      } else if (tipo === 3) {
-        box.value = "Boletim operacional estável sem variação relevante; índice oscilou apenas 0.4 pontos em torno da previsão esperada.";
-      } else if (tipo === 4) {
-        box.value = "Choque de custos logísticos e retração abrupta no varejo derrubam o indicador operacional para 89.0 pontos.";
-      }
-    }
-
-    async function chamarAgenteGemini(apiKey, model, systemPrompt, userPayload) {
-      var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
-      var body = {
+    async function chamarGeminiJSON(apiKey, model, systemPrompt, userData) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const payload = {
         systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: JSON.stringify(userPayload) }] }],
+        contents: [{ role: 'user', parts: [{ text: JSON.stringify(userData) }] }],
         generationConfig: {
-          responseMimeType: "application/json",
+          responseMimeType: 'application/json',
           temperature: 0.1
         }
       };
 
-      var res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      });
-
-      var data = await res.json();
-      if (!res.ok) {
-        var errMsg = (data && data.error && data.error.message) ? data.error.message : ("HTTP " + res.status);
-        throw new Error("HTTP " + res.status + " — " + errMsg);
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Resposta vazia do modelo Gemini.');
+          return JSON.parse(text);
+        }
+        if (res.status === 429 && attempt < delays.length) {
+          await new Promise(r => setTimeout(r, delays[attempt]));
+          continue;
+        }
+        throw new Error(data?.error?.message || `Erro HTTP ${res.status}`);
       }
-
-      var rawText = data.candidates[0].content.parts[0].text;
-      return JSON.parse(rawText);
     }
 
-    async function executarCiclo119() {
-      fecharErro();
-      var apiKey = document.getElementById("apiKeyInput").value.trim();
-      if (!apiKey) {
-        mostrarErro("Cole sua GEMINI_API_KEY antes de executar o ciclo.");
-        return;
+    function extrairNumeroDemo(texto, yHatRef) {
+      // Procura número explícito no texto (ex: 114.0 ou 114,0)
+      const numMatch = texto.replace(/,/g, '.').match(/(?<!\d)(\d+(?:\.\d+)?)(?!\s*%)/g);
+      if (numMatch && numMatch.length > 0) {
+        const candidatos = numMatch.map(Number).filter(n => !isNaN(n) && n !== 119 && n !== 1890);
+        if (candidatos.length > 0) {
+          return candidatos[candidatos.length - 1];
+        }
       }
-      salvarChave();
-
-      var sinalBruto = document.getElementById("signalInput").value.trim();
-      if (!sinalBruto) {
-        mostrarErro("Digite ou selecione um Contexto / Sinal Bruto para processar.");
-        return;
+      // Caso cite apenas percentual (ex: +14% ou -14%)
+      const pctMatch = texto.replace(/,/g, '.').match(/([+-]?\d+(?:\.\d+)?)\s*%/);
+      if (pctMatch) {
+        const pct = parseFloat(pctMatch[1]);
+        return Number((yHatRef * (1 + pct / 100)).toFixed(4));
       }
+      return Number((yHatRef * 1.14).toFixed(4));
+    }
 
-      var p = lerParamsDaUI();
+    async function executarCiclo(modoDemo) {
+      fecharAlerta();
+      const p = lerParametros();
       estado.params = p;
 
-      if (estado.ciclo === 0) {
-        estado.yHat = p.yHatInit;
+      if (!estado.inicializado) {
+        estado.yHat = p.yHat0;
+        estado.L = p.yHat0;
+        estado.T = 0.0;
         estado.alpha = p.alphaInit;
       }
 
-      var btn = document.getElementById("btnRun");
-      btn.disabled = true;
-      btn.textContent = "Processando Ciclo Híbrido 119...";
-      document.getElementById("decisionBanner").style.display = "none";
-      document.getElementById("memoryRestoredBadge").style.display = "none";
-
-      for (var i = 1; i <= 5; i++) {
-        setAgentUI(i, "", "Aguardando", null);
+      let textoSinal = document.getElementById('signalInput').value.trim();
+      if (!textoSinal) {
+        if (modoDemo) {
+          const demoPresets = ['alta', 'ruido', 'choque', 'boato'];
+          aplicarPreset(demoPresets[estado.ciclo % demoPresets.length]);
+          textoSinal = document.getElementById('signalInput').value.trim();
+        } else {
+          exibirAlerta('Digite um Contexto / Sinal Bruto ou clique em um preset antes de executar.');
+          return;
+        }
       }
 
-      var model = obterModeloAtivo();
+      const apiKey = document.getElementById('apiKeyInput').value.trim();
+      if (!modoDemo && !apiKey) {
+        exibirAlerta('Cole sua GEMINI_API_KEY ou utilize o botão "Modo Demo (Sem Chave)".');
+        return;
+      }
+      if (!modoDemo) salvarApiKey();
+
+      const btnApi = document.getElementById('btnRunApi');
+      const btnDemo = document.getElementById('btnRunDemo');
+      btnApi.disabled = true;
+      btnDemo.disabled = true;
+
+      document.getElementById('modeBadge').textContent = modoDemo ? 'Modo Demo Local' : 'Gemini + Núcleo JS';
 
       try {
-        // =====================================================================
-        // CAMADA 90°: AGENTE 1 SEMÂNTICO (GEMINI) + ERRO EXATO EM JS PURO
-        // =====================================================================
-        setAgentUI(1, "running", "Gemini 90°...", "Extraindo grandeza normalizada y_t...");
-        var sem1 = await chamarAgenteGemini(
-          apiKey,
-          model,
-          "Você é o Sensor Semântico (Camada 90°) do Nano_Heath. Extraia do texto bruto um número normalizado y_t (coerente com y_hat_referencia; se o texto citar variação percentual sem valor absoluto, aplique sobre y_hat_referencia), resuma o fato em 1 frase objetiva e informe a confiança (0 a 1). Responda APENAS JSON com chaves: y_t (number), resumo_evento (string), confianca (number).",
-          { texto_bruto: sinalBruto, y_hat_referencia: estado.yHat }
-        );
+        // -------------------------------------------------------------------
+        // CAMADA 1 (90°): SENSOR SEMÂNTICO + ERRO EXATO e_t = y_t - y_hat
+        // -------------------------------------------------------------------
+        setCamadaUI('90', 'Processando...', 'Extraindo valor normalizado y_t...');
+        let y_t = 0;
+        let resumoEvento = '';
+        let confianca = 0.98;
 
-        var y_t = Number(sem1.y_t);
-        if (isNaN(y_t)) throw new Error("Agente 1 retornou y_t inválido.");
-        var e_t = Number((y_t - estado.yHat).toFixed(4));
+        if (modoDemo) {
+          y_t = extrairNumeroDemo(textoSinal, estado.yHat);
+          resumoEvento = textoSinal.slice(0, 110);
+        } else {
+          const res90 = await chamarGeminiJSON(
+            apiKey,
+            document.getElementById('modelSelect').value,
+            'Você é o Sensor Semântico (Camada 90°) do Nano_Heath. Extraia do texto um número normalizado y_t coerente com y_hat_referencia (se houver apenas percentual, aplique sobre y_hat_referencia), um resumo curto (1 frase) e confianca (0 a 1). Responda APENAS JSON: {"y_t": number, "resumo_evento": string, "confianca": number}.',
+            { texto: textoSinal, y_hat_referencia: estado.yHat }
+          );
+          y_t = Number(res90.y_t);
+          if (isNaN(y_t)) throw new Error('Camada 90° não conseguiu extrair um y_t numérico válido.');
+          resumoEvento = res90.resumo_evento || textoSinal.slice(0, 110);
+          confianca = Number(res90.confianca || 0.92);
+        }
 
-        var out90 = {
-          y_t: y_t,
+        const e_t = Number((y_t - estado.yHat).toFixed(4));
+        const out90 = {
+          y_t,
           y_hat_anterior: Number(estado.yHat.toFixed(4)),
-          e_t_exato_js: e_t,
-          resumo_evento: sem1.resumo_evento,
-          confianca: Number(sem1.confianca || 0.9)
+          e_t: e_t,
+          resumo: resumoEvento,
+          confianca
         };
-        setAgentUI(1, "done", "Concluído", out90);
+        setCamadaUI('90', 'Concluído', out90);
 
-        // Avança ciclo e fase coprima Δθ = 119 mod 1890
+        // Avanço de ciclo e ângulo coprimo Δθ = 119 mod 1890
         estado.ciclo += 1;
         estado.theta = (estado.theta + 119) % 1890;
 
-        // =====================================================================
-        // CAMADA 270°: FILTRO DEADBAND HÍBRIDO (CORTE JS 0ms + AUDITOR SEMÂNTICO)
-        // =====================================================================
-        if (Math.abs(e_t) < p.delta) {
-          // Corte instantâneo em 0ms sem gastar token com Agente 2 nem Agente 5!
-          // Comparado a 5 chamadas puras de LLM, economizamos 4 chamadas nesta rodada (e 2 na híbrida).
-          estado.apiPoupadas = (estado.apiPoupadas || 0) + 4;
-          var out270_js = {
-            modo_corte: "JS_INSTANTANEO_0MS",
-            ignorar: true,
-            abs_e_t: Number(Math.abs(e_t).toFixed(4)),
-            delta: p.delta,
-            e_t_filtrado: 0,
-            motivo: "Desvio |e_t| abaixo da banda morta δ. Ciclo encerrado em 0ms sem gasto de tokens."
+        // -------------------------------------------------------------------
+        // CAMADA 2 (270°): FILTRO DEADBAND (|e_t| < δ -> CORTE EM 0 ms)
+        // -------------------------------------------------------------------
+        const absErro = Number(Math.abs(e_t).toFixed(4));
+        if (absErro < p.delta) {
+          estado.apiPoupadas += 4;
+          const out270 = {
+            status: 'FILTRADO_270',
+            latencia_corte: '0 ms',
+            abs_e_t: absErro,
+            banda_morta_delta: p.delta,
+            motivo: 'Desvio |e_t| < δ. Ciclo encerrado instantaneamente sem consumo de tokens.'
           };
-          setAgentUI(2, "filtered", "Corte JS 0ms", out270_js);
-          setAgentUI(3, "filtered", "Pulado (0 tokens)", "Nível L_t e Tendência T_t preservados.");
-          setAgentUI(4, "filtered", "Pulado (0 tokens)", "Ganho α preservado em " + estado.alpha.toFixed(3));
-          setAgentUI(5, "filtered", "Pulado (0 tokens)", "Ação: MANTER (Deadband 270°).");
+          setCamadaUI('270', 'Corte 0 ms', out270);
+          setCamadaUI('360', 'Pulado', 'Nível L_t e Tendência T_t mantidos sem alteração.');
+          setCamadaUI('540', 'Pulado', `Ganho α_t preservado em ${estado.alpha.toFixed(3)}.`);
+          setCamadaUI('720', 'Pulado', 'Diretriz: MANTER (Ruído filtrado na camada 270°).');
 
-          estado.logs.push({
+          document.getElementById('decisionBadge').textContent = 'MANTER';
+          document.getElementById('decisionBadge').className = 'px-3 py-0.5 rounded-full text-xs font-extrabold font-mono-code bg-[#4F46E5] text-white';
+          document.getElementById('decisionSummary').textContent =
+            `Ciclo ${estado.ciclo} (${estado.theta}°): variação |e_t| = ${absErro} abaixo da banda morta δ = ${p.delta}. Operação mantida sem gasto de API.`;
+          document.getElementById('decisionBanner').classList.remove('hidden');
+
+          estado.historico.push({
             ciclo: estado.ciclo,
-            theta: estado.theta,
-            status: "FILTRADO_270_JS",
-            y_t: y_t,
-            y_hat: estado.yHat,
-            L_t: estado.L !== null ? estado.L : estado.yHat,
-            T_t: estado.T,
-            alpha: estado.alpha,
-            acao: "MANTER (Deadband JS)",
-            camadas: { c90: out90, c270: out270_js }
+            theta_1890: estado.theta,
+            status: 'FILTRADO_270',
+            y_t: Number(y_t.toFixed(4)),
+            L_t: Number(estado.L.toFixed(4)),
+            T_t: Number(estado.T.toFixed(4)),
+            alpha: Number(estado.alpha.toFixed(4)),
+            y_hat: Number(estado.yHat.toFixed(4)),
+            acao: 'MANTER'
           });
 
-          atualizarPainelSuperior();
-          atualizarGrafico();
-          salvarEstadoCompleto();
+          atualizarUI();
+          salvarEstado();
           return;
         }
 
-        // Se |e_t| >= delta, aciona Agente 2 Semântico para verificar se é evento real ou boato transitório
-        setAgentUI(2, "running", "Gemini 270°...", "Validando relevância estrutural vs. boato...");
-        var sem2 = await chamarAgenteGemini(
-          apiKey,
-          model,
-          "Você é o Filtro Semântico Deadband (Camada 270°) do Nano_Heath. O desvio numérico |e_t| já superou a banda morta delta. Avalie se o resumo do evento representa impacto real/operacional ou se é apenas boato especulativo/ruído sem fundamento. Responda APENAS JSON com chaves: ignorar (boolean), motivo (string).",
-          { camada_90: out90, delta: p.delta }
-        );
+        // Caso |e_t| >= delta: valida se não é boato semântico
+        let isBoato = false;
+        let motivo270 = 'Desvio |e_t| >= δ aprovado como sinal estrutural.';
 
-        var out270 = {
-          modo_corte: "GEMINI_SEMANTICO",
-          ignorar: Boolean(sem2.ignorar),
-          abs_e_t: Number(Math.abs(e_t).toFixed(4)),
-          delta: p.delta,
-          e_t_filtrado: sem2.ignorar ? 0 : e_t,
-          motivo: sem2.motivo
-        };
-
-        if (out270.ignorar) {
-          estado.apiPoupadas = (estado.apiPoupadas || 0) + 3;
-          setAgentUI(2, "filtered", "Filtrado (Boato)", out270);
-          setAgentUI(3, "filtered", "Pulado (0 tokens)", "Estado preservado contra boato.");
-          setAgentUI(4, "filtered", "Pulado (0 tokens)", "Ganho α preservado em " + estado.alpha.toFixed(3));
-          setAgentUI(5, "filtered", "Pulado (0 tokens)", "Ação: MANTER (Filtro Semântico 270°).");
-
-          estado.logs.push({
-            ciclo: estado.ciclo,
-            theta: estado.theta,
-            status: "FILTRADO_270_SEM",
-            y_t: y_t,
-            y_hat: estado.yHat,
-            L_t: estado.L !== null ? estado.L : estado.yHat,
-            T_t: estado.T,
-            alpha: estado.alpha,
-            acao: "MANTER (Filtro Semântico)",
-            camadas: { c90: out90, c270: out270 }
-          });
-
-          atualizarPainelSuperior();
-          atualizarGrafico();
-          salvarEstadoCompleto();
-          return;
-        }
-
-        setAgentUI(2, "done", "Aprovado", out270);
-
-        // =====================================================================
-        // CAMADA 360°: MOTOR DE ESTADO HOLT (JS DETERMINÍSTICO EXATO - 0 TOKENS)
-        // =====================================================================
-        var L_ant = (estado.L === null) ? y_t : estado.L;
-        var T_ant = (estado.L === null) ? 0 : estado.T;
-        var L_t = Number((estado.alpha * y_t + (1 - estado.alpha) * (L_ant + T_ant)).toFixed(4));
-        var T_t = Number((p.beta * (L_t - L_ant) + (1 - p.beta) * T_ant).toFixed(4));
-
-        var leituraTendencia = (T_t > 0.25) ? "Aceleração de Alta" : (T_t < -0.25) ? "Trajetória de Queda" : "Estabilidade / Ancoragem";
-        var out360 = {
-          motor: "HOLT_DETERMINISTICO_JS",
-          L_t: L_t,
-          T_t: T_t,
-          alpha_usado: Number(estado.alpha.toFixed(4)),
-          beta_usado: p.beta,
-          leitura_tendencia: leituraTendencia
-        };
-        setAgentUI(3, "done", "JS Exato (0ms)", out360);
-
-        // =====================================================================
-        // CAMADA 540°: CALIBRADOR ADAPTATIVO REGRA DELTA (JS DETERMINÍSTICO)
-        // =====================================================================
-        var prodErro = e_t * estado.eAnterior;
-        var s_t = (estado.eAnterior === 0) ? 0 : (prodErro > 0 ? 1 : -0.5);
-        var alpha_novo = Number(Math.min(0.95, Math.max(0.05, estado.alpha + (p.lr * s_t))).toFixed(4));
-        var justDelta = (s_t > 0)
-          ? "Erros consecutivos no mesmo sentido (e_t·e_ant > 0): ganho α acelerado para acompanhar tendência."
-          : (s_t < 0)
-            ? "Inversão de sinal do erro (e_t·e_ant < 0): ganho α amortecido para evitar oscilação."
-            : "Primeiro ciclo efetivo de estado: ganho α mantido na referência.";
-
-        var out540 = {
-          calibrador: "REGRA_DELTA_JS",
-          sinal_delta: s_t,
-          alpha_anterior: Number(estado.alpha.toFixed(4)),
-          alpha_novo: alpha_novo,
-          justificativa: justDelta
-        };
-        setAgentUI(4, "done", "JS Exato (0ms)", out540);
-
-        // =====================================================================
-        // CAMADA 720°: ESCUDO DE CONTENÇÃO DUPLA (JS CLIP + AUDITOR GEMINI)
-        // =====================================================================
-        var y_hat_proximo = Number((L_t + (p.phi * T_t)).toFixed(4));
-        var u_bruto = e_t * alpha_novo;
-        var u_t = Number(Math.max(-p.uMax, Math.min(p.uMax, u_bruto)).toFixed(4));
-        var saturado = Math.abs(u_bruto) > p.uMax;
-
-        var acaoPreliminar = "MANTER";
-        if (u_t > 0.75 && T_t >= 0) acaoPreliminar = "PRODUZIR";
-        else if (u_t < -0.75 && T_t <= 0) acaoPreliminar = "REDUZIR";
-
-        setAgentUI(5, "running", "Auditor Gemini...", "Auditando contenção u_t = " + u_t + " e ação " + acaoPreliminar + "...");
-
-        var sem5 = await chamarAgenteGemini(
-          apiKey,
-          model,
-          "Você é o Auditor Executivo (Camada 720° - Escudo de Contenção Dupla) do Nano_Heath. Revise o cálculo determinístico (y_hat_proximo, u_t limitado em [-U_max, U_max] e acao_preliminar) frente ao resumo do evento. Você pode confirmar acao_preliminar ('PRODUZIR', 'MANTER' ou 'REDUZIR') ou ajustar por prudência contextual, emitindo um parecer_auditoria claro em 1 ou 2 frases. Responda APENAS JSON com chaves: acao_final (string), aprovado_sem_ressalvas (boolean), parecer_auditoria (string).",
-          {
-            evento: out90.resumo_evento,
-            estado_360: out360,
-            calibracao_540: out540,
-            calculo_escudo_js: {
-              y_hat_proximo: y_hat_proximo,
-              u_t: u_t,
-              U_max: p.uMax,
-              saturado_no_limite: saturado,
-              acao_preliminar: acaoPreliminar
-            }
+        if (modoDemo) {
+          if (/boato|rumor|não confirmad/i.test(textoSinal)) {
+            isBoato = true;
+            motivo270 = 'Boato/rumor sem confirmação operacional bloqueado pelo filtro contextual.';
           }
-        );
+        } else {
+          setCamadaUI('270', 'Auditando...', 'Verificando se o evento é estrutural ou boato...');
+          const res270 = await chamarGeminiJSON(
+            apiKey,
+            document.getElementById('modelSelect').value,
+            'Você é o Filtro Deadband (Camada 270°) do Nano_Heath. Avalie se o evento é um fato operacional real ou apenas boato/ruído especulativo. Responda APENAS JSON: {"ignorar": boolean, "motivo": string}.',
+            { resumo: resumoEvento, e_t, delta: p.delta }
+          );
+          isBoato = Boolean(res270.ignorar);
+          motivo270 = res270.motivo || motivo270;
+        }
 
-        var acaoFinal = String(sem5.acao_final || acaoPreliminar).toUpperCase();
-        var out720 = {
-          y_hat_proximo: y_hat_proximo,
-          u_t: u_t,
-          saturado_no_limite: saturado,
-          acao_preliminar_js: acaoPreliminar,
-          acao_final: acaoFinal,
-          aprovado_sem_ressalvas: Boolean(sem5.aprovado_sem_ressalvas),
-          parecer_auditoria: sem5.parecer_auditoria
-        };
-        setAgentUI(5, "done", "Auditado", out720);
+        if (isBoato) {
+          estado.apiPoupadas += 3;
+          const out270Boato = {
+            status: 'FILTRADO_270',
+            abs_e_t: absErro,
+            delta: p.delta,
+            motivo: motivo270
+          };
+          setCamadaUI('270', 'Bloqueado (Boato)', out270Boato);
+          setCamadaUI('360', 'Pulado', 'Estado protegido contra rumor.');
+          setCamadaUI('540', 'Pulado', `Ganho α_t mantido em ${estado.alpha.toFixed(3)}.`);
+          setCamadaUI('720', 'Pulado', 'Diretriz: MANTER (Evento descartado na camada 270°).');
 
-        // Contabiliza economia de 2 chamadas LLM (Camadas 360° e 540° rodaram em JS determinístico)
-        estado.apiPoupadas = (estado.apiPoupadas || 0) + 2;
+          document.getElementById('decisionBadge').textContent = 'MANTER';
+          document.getElementById('decisionBadge').className = 'px-3 py-0.5 rounded-full text-xs font-extrabold font-mono-code bg-[#4F46E5] text-white';
+          document.getElementById('decisionSummary').textContent =
+            `Ciclo ${estado.ciclo} (${estado.theta}°): ${motivo270}`;
+          document.getElementById('decisionBanner').classList.remove('hidden');
 
-        // Atualiza estado evolutivo persistente
-        estado.L = L_t;
-        estado.T = T_t;
-        estado.alpha = alpha_novo;
-        estado.eAnterior = e_t;
-        estado.yHat = y_hat_proximo;
+          estado.historico.push({
+            ciclo: estado.ciclo,
+            theta_1890: estado.theta,
+            status: 'FILTRADO_270',
+            y_t: Number(y_t.toFixed(4)),
+            L_t: Number(estado.L.toFixed(4)),
+            T_t: Number(estado.T.toFixed(4)),
+            alpha: Number(estado.alpha.toFixed(4)),
+            y_hat: Number(estado.yHat.toFixed(4)),
+            acao: 'MANTER'
+          });
 
-        document.getElementById("decisionTitle").textContent =
-          "Diretriz Escudo 720°: " + acaoFinal + " (u_t = " + u_t.toFixed(2) + " | Próximo ŷ = " + y_hat_proximo.toFixed(2) + ")";
-        document.getElementById("decisionText").textContent = out720.parecer_auditoria;
-        document.getElementById("decisionBanner").style.display = "block";
+          atualizarUI();
+          salvarEstado();
+          return;
+        }
 
-        estado.logs.push({
-          ciclo: estado.ciclo,
-          theta: estado.theta,
-          status: "COMPLETO_720_HIBRIDO",
-          y_t: y_t,
-          y_hat: y_hat_proximo,
-          L_t: L_t,
-          T_t: T_t,
-          alpha: alpha_novo,
-          acao: acaoFinal,
-          camadas: { c90: out90, c270: out270, c360: out360, c540: out540, c720: out720 }
+        setCamadaUI('270', 'Aprovado', {
+          status: 'APROVADO_270',
+          abs_e_t: absErro,
+          delta: p.delta,
+          motivo: motivo270
         });
 
-        atualizarPainelSuperior();
-        atualizarGrafico();
-        salvarEstadoCompleto();
+        // -------------------------------------------------------------------
+        // CAMADA 3 (360°): MOTOR DE ESTADO HOLT EM JS PURO
+        // -------------------------------------------------------------------
+        const L_ant = estado.inicializado ? estado.L : y_t;
+        const T_ant = estado.inicializado ? estado.T : 0.0;
+        const L_t = Number((estado.alpha * y_t + (1 - estado.alpha) * (L_ant + T_ant)).toFixed(4));
+        const T_t = Number((p.beta * (L_t - L_ant) + (1 - p.beta) * T_ant).toFixed(4));
+
+        setCamadaUI('360', 'JS Exato (0 ms)', {
+          L_t,
+          T_t,
+          alpha_aplicado: Number(estado.alpha.toFixed(4)),
+          beta: p.beta
+        });
+
+        // -------------------------------------------------------------------
+        // CAMADA 4 (540°): CALIBRADOR DELTA s_t = sinal(e_t * e_ant)
+        // -------------------------------------------------------------------
+        const lr = 0.05;
+        const prod = e_t * estado.eAnterior;
+        const s_t = !estado.inicializado || estado.eAnterior === 0 ? 0 : (prod > 0 ? 1 : (prod < 0 ? -1 : 0));
+        const alpha_t = Number(Math.min(0.95, Math.max(0.05, estado.alpha + lr * s_t)).toFixed(4));
+
+        setCamadaUI('540', 'JS Exato (0 ms)', {
+          s_t,
+          alpha_anterior: Number(estado.alpha.toFixed(4)),
+          alpha_t,
+          intervalo_clip: '[0.05, 0.95]'
+        });
+
+        // -------------------------------------------------------------------
+        // CAMADA 5 (720°): ESCUDO DE CONTENÇÃO & DIRETRIZ FINAL
+        // -------------------------------------------------------------------
+        const y_hat_prox = Number((L_t + p.phi * T_t).toFixed(4));
+        const u_bruto = e_t * alpha_t;
+        const u_t = Number(Math.max(-p.uMax, Math.min(p.uMax, u_bruto)).toFixed(4));
+
+        let acao = 'MANTER';
+        if (u_t > 0.75 && T_t >= 0) acao = 'PRODUZIR';
+        else if (u_t < -0.75 && T_t <= 0) acao = 'REDUZIR';
+
+        let parecer = `Projeção calibrada em ${y_hat_prox.toFixed(2)} com atuação controlada u_t = ${u_t.toFixed(2)} (limite ±${p.uMax}).`;
+
+        if (!modoDemo) {
+          setCamadaUI('720', 'Auditando...', 'Validando coerência executiva da diretriz...');
+          const res720 = await chamarGeminiJSON(
+            apiKey,
+            document.getElementById('modelSelect').value,
+            'Você é o Auditor Executivo (Camada 720°) do Nano_Heath. Confirme a diretriz ("PRODUZIR", "MANTER" ou "REDUZIR") calculada pelo escudo determinístico e escreva um parecer objetivo de 1 frase. Responda APENAS JSON: {"acao": string, "parecer": string}.',
+            { resumo: resumoEvento, L_t, T_t, alpha_t, y_hat_prox, u_t, acao_sugerida: acao }
+          );
+          if (res720.acao) acao = String(res720.acao).toUpperCase();
+          if (res720.parecer) parecer = res720.parecer;
+          estado.apiPoupadas += 2; // Camadas 360° e 540° rodaram sem LLM
+        } else {
+          estado.apiPoupadas += 5; // Ciclo demo completo sem chamadas externas
+        }
+
+        setCamadaUI('720', acao, {
+          y_hat_proximo: y_hat_prox,
+          u_t,
+          U_max: p.uMax,
+          acao,
+          parecer
+        });
+
+        // Atualiza estado persistente
+        estado.L = L_t;
+        estado.T = T_t;
+        estado.alpha = alpha_t;
+        estado.yHat = y_hat_prox;
+        estado.eAnterior = e_t;
+        estado.inicializado = true;
+
+        const badgeEl = document.getElementById('decisionBadge');
+        badgeEl.textContent = acao;
+        badgeEl.className = 'px-3 py-0.5 rounded-full text-xs font-extrabold font-mono-code ' +
+          (acao === 'PRODUZIR' ? 'bg-[#10B981] text-[#06060A]' :
+           acao === 'REDUZIR' ? 'bg-red-500 text-white' : 'bg-[#EAB308] text-[#06060A]');
+        document.getElementById('decisionSummary').textContent = parecer;
+        document.getElementById('decisionBanner').classList.remove('hidden');
+
+        estado.historico.push({
+          ciclo: estado.ciclo,
+          theta_1890: estado.theta,
+          status: modoDemo ? 'COMPLETO_720_DEMO' : 'COMPLETO_720_HIBRIDO',
+          y_t: Number(y_t.toFixed(4)),
+          L_t,
+          T_t,
+          alpha: alpha_t,
+          y_hat: y_hat_prox,
+          acao
+        });
+
+        atualizarUI();
+        salvarEstado();
 
       } catch (err) {
-        mostrarErro("Erro na Pipeline Nano_Heath: " + err.message);
+        exibirAlerta(`Falha na execução: ${err.message}`);
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Executar Ciclo 119";
+        btnApi.disabled = false;
+        btnDemo.disabled = false;
       }
     }
 
-    function iniciarGrafico() {
-      if (typeof Chart === "undefined") return;
-      var ctx = document.getElementById("chartCanvas").getContext("2d");
-      chartInstance = new Chart(ctx, {
-        type: "line",
+    function atualizarUI() {
+      document.getElementById('pillTheta').textContent = `θ: ${estado.theta}° / 1890°`;
+      document.getElementById('pillCircle').textContent = `Círculo Base: ${estado.theta % 360}°`;
+      document.getElementById('pillCycle').textContent = `Ciclo: ${estado.ciclo}`;
+      document.getElementById('pillSaved').textContent = `Chamadas API Poupadas: ${estado.apiPoupadas}`;
+
+      document.getElementById('statL').textContent = Number(estado.L).toFixed(2);
+      const t = Number(estado.T);
+      document.getElementById('statT').textContent = `${t >= 0 ? '+' : ''}${t.toFixed(2)}`;
+      document.getElementById('statAlpha').textContent = Number(estado.alpha).toFixed(3);
+      document.getElementById('statYhat').textContent = Number(estado.yHat).toFixed(2);
+
+      renderizarTabela();
+      atualizarGrafico();
+    }
+
+    function renderizarTabela() {
+      const tbody = document.getElementById('historyBody');
+      if (!estado.historico.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-4 px-3 text-center text-gray-500 font-sans">Nenhum ciclo registrado ainda. Execute um ciclo via API ou clique em <strong>Modo Demo</strong>.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = estado.historico.slice().reverse().map(row => {
+        const corAcao = row.acao === 'PRODUZIR' ? 'text-[#10B981]' :
+                        row.acao === 'REDUZIR' ? 'text-red-400' : 'text-[#EAB308]';
+        return `
+          <tr class="hover:bg-[#131522]/70">
+            <td class="py-2 px-3 font-bold text-white">${row.ciclo}</td>
+            <td class="py-2 px-3 text-[#C4B5FD]">${row.theta_1890}°</td>
+            <td class="py-2 px-3 text-gray-400">${row.status}</td>
+            <td class="py-2 px-3 text-[#93C5FD]">${Number(row.y_t).toFixed(2)}</td>
+            <td class="py-2 px-3 text-[#EAB308]">${Number(row.L_t).toFixed(2)}</td>
+            <td class="py-2 px-3 text-[#F97316]">${Number(row.T_t).toFixed(2)}</td>
+            <td class="py-2 px-3 text-[#10B981]">${Number(row.alpha).toFixed(3)}</td>
+            <td class="py-2 px-3 text-gray-200">${Number(row.y_hat).toFixed(2)}</td>
+            <td class="py-2 px-3 font-extrabold ${corAcao}">${row.acao}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function inicializarGrafico() {
+      if (typeof Chart === 'undefined') return;
+      const ctx = document.getElementById('telemetryChart').getContext('2d');
+      chart = new Chart(ctx, {
+        type: 'line',
         data: {
           labels: [],
           datasets: [
             {
-              label: "Sinal Real (y_t)",
+              label: 'Sinal Real (y_t)',
               data: [],
-              borderColor: "#2563EB",
-              backgroundColor: "rgba(37,99,235,0.2)",
+              borderColor: '#2563EB',
+              backgroundColor: 'rgba(37, 99, 235, 0.2)',
+              borderWidth: 2.5,
               tension: 0.3,
               pointRadius: 4
             },
             {
-              label: "Nível Holt (L_t)",
+              label: 'Projeção Escudo (ŷ)',
               data: [],
-              borderColor: "#10B981",
-              tension: 0.3,
-              pointRadius: 3
-            },
-            {
-              label: "Projeção Escudo (ŷ)",
-              data: [],
-              borderColor: "#F5B800",
-              borderDash: [5, 5],
+              borderColor: '#EAB308',
+              borderDash: [6, 4],
+              borderWidth: 2,
               tension: 0.3,
               pointRadius: 4
             }
@@ -1041,100 +953,136 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: "#E5E7EB", font: { size: 11 } } } },
+          plugins: {
+            legend: { labels: { color: '#D1D5DB', font: { size: 11 } } }
+          },
           scales: {
-            x: { ticks: { color: "#9CA3AF" }, grid: { color: "#1F2937" } },
-            y: { ticks: { color: "#9CA3AF" }, grid: { color: "#1F2937" } }
+            x: { ticks: { color: '#9CA3AF', font: { size: 10 } }, grid: { color: '#1F2937' } },
+            y: { ticks: { color: '#9CA3AF', font: { size: 10 } }, grid: { color: '#1F2937' } }
           }
         }
       });
     }
 
     function atualizarGrafico() {
-      if (!chartInstance) return;
-      chartInstance.data.labels = estado.logs.map(function (l) { return "C" + l.ciclo + " (" + l.theta + "°)"; });
-      chartInstance.data.datasets[0].data = estado.logs.map(function (l) { return l.y_t; });
-      chartInstance.data.datasets[1].data = estado.logs.map(function (l) { return l.L_t !== undefined ? l.L_t : l.y_t; });
-      chartInstance.data.datasets[2].data = estado.logs.map(function (l) { return l.y_hat; });
-      chartInstance.update();
+      if (!chart) return;
+      chart.data.labels = estado.historico.map(r => `C${r.ciclo} (${r.theta_1890}°)`);
+      chart.data.datasets[0].data = estado.historico.map(r => r.y_t);
+      chart.data.datasets[1].data = estado.historico.map(r => r.y_hat);
+      chart.update();
     }
 
     function exportarCSV() {
-      if (!estado.logs.length) { mostrarErro("Nenhum ciclo executado para exportar."); return; }
-      var linhas = ["ciclo,theta_1890,status,y_t,L_t,T_t,alpha,y_hat,acao"];
-      estado.logs.forEach(function (l) {
-        linhas.push([
-          l.ciclo,
-          l.theta,
-          l.status,
-          l.y_t,
-          l.L_t !== undefined ? l.L_t : l.y_t,
-          l.T_t !== undefined ? l.T_t : 0,
-          l.alpha !== undefined ? l.alpha : estado.alpha,
-          l.y_hat,
-          '"' + l.acao + '"'
-        ].join(","));
-      });
-      baixarArquivo("nano_heath_v3_ciclos.csv", linhas.join("\n"), "text/csv");
-    }
-
-    function exportarJSON() {
-      if (!estado.logs.length) { mostrarErro("Nenhum ciclo executado para exportar."); return; }
-      baixarArquivo("nano_heath_v3_auditoria.json", JSON.stringify(estado, null, 2), "application/json");
-    }
-
-    function baixarArquivo(nome, conteudo, tipo) {
-      var blob = new Blob([conteudo], { type: tipo });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
+      if (!estado.historico.length) {
+        exibirAlerta('Nenhum ciclo registrado para exportar.');
+        return;
+      }
+      const header = 'ciclo,theta_1890,status,y_t,L_t,T_t,alpha,y_hat,acao';
+      const rows = estado.historico.map(r =>
+        [r.ciclo, r.theta_1890, r.status, r.y_t, r.L_t, r.T_t, r.alpha, r.y_hat, r.acao].join(',')
+      );
+      const csvContent = [header, ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
       a.href = url;
-      a.download = nome;
+      a.download = 'nano_heath_v3_ciclos.csv';
       a.click();
       URL.revokeObjectURL(url);
+      exibirAlerta('CSV exportado com sucesso (9 colunas de telemetria).', 'success');
     }
 
-    function pedirConfirmacaoReset() {
-      document.getElementById("resetConfirmBar").style.display = "flex";
+    function importarCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const lines = e.target.result.trim().split(/\r?\n/);
+          if (lines.length < 2) throw new Error('Arquivo CSV vazio ou sem dados.');
+          const novosRegistros = [];
+          for (let i = 1; i < lines.length; i++) {
+            if (!lines[i].trim()) continue;
+            const cols = lines[i].split(',');
+            if (cols.length < 9) throw new Error(`Linha ${i + 1} incompleta (esperadas 9 colunas).`);
+            novosRegistros.push({
+              ciclo: parseInt(cols[0], 10) || i,
+              theta_1890: parseInt(cols[1], 10) || ((i * 119) % 1890),
+              status: cols[2].trim(),
+              y_t: parseFloat(cols[3]),
+              L_t: parseFloat(cols[4]),
+              T_t: parseFloat(cols[5]),
+              alpha: parseFloat(cols[6]),
+              y_hat: parseFloat(cols[7]),
+              acao: cols[8].replace(/^"|"$/g, '').trim()
+            });
+          }
+          if (!novosRegistros.length) throw new Error('Nenhum registro válido importado.');
+          const ultimo = novosRegistros[novosRegistros.length - 1];
+          estado.historico = novosRegistros;
+          estado.ciclo = ultimo.ciclo;
+          estado.theta = ultimo.theta_1890;
+          estado.L = ultimo.L_t;
+          estado.T = ultimo.T_t;
+          estado.alpha = ultimo.alpha;
+          estado.yHat = ultimo.y_hat;
+          estado.inicializado = true;
+
+          atualizarUI();
+          salvarEstado();
+
+          const badge = document.getElementById('memoryBadge');
+          badge.textContent = `CSV Importado • Ciclo ${estado.ciclo}`;
+          badge.classList.remove('hidden');
+          exibirAlerta(`Histórico restaurado com ${novosRegistros.length} ciclo(s) a partir do CSV.`, 'success');
+        } catch (err) {
+          exibirAlerta(`Erro ao importar CSV: ${err.message}`);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
     }
 
-    function cancelarResetSistema() {
-      document.getElementById("resetConfirmBar").style.display = "none";
+    function pedirReset() {
+      document.getElementById('resetConfirmBar').classList.remove('hidden');
     }
 
-    function confirmarResetSistema() {
-      var p = lerParamsDaUI();
-      var modAtual = document.getElementById("modelSelect").value;
-      var modCustomAtual = document.getElementById("customModelInput").value.trim();
+    function cancelarReset() {
+      document.getElementById('resetConfirmBar').classList.add('hidden');
+    }
 
+    function confirmarReset() {
+      const p = lerParametros();
       estado = {
         ciclo: 0,
         theta: 0,
-        L: null,
-        T: 0,
-        yHat: p.yHatInit,
-        eAnterior: 0,
+        L: p.yHat0,
+        T: 0.0,
         alpha: p.alphaInit,
+        yHat: p.yHat0,
+        eAnterior: 0.0,
+        inicializado: false,
         apiPoupadas: 0,
-        modelo: modAtual,
-        modeloCustom: modCustomAtual,
+        modelo: document.getElementById('modelSelect').value,
         params: p,
-        logs: []
+        historico: []
       };
+      try { localStorage.removeItem(STATE_KEY); } catch (e) {}
+      document.getElementById('resetConfirmBar').classList.add('hidden');
+      document.getElementById('decisionBanner').classList.add('hidden');
+      document.getElementById('memoryBadge').classList.add('hidden');
 
-      try { localStorage.removeItem(STORAGE_STATE_KEY); } catch (e) {}
+      setCamadaUI('90', 'Aguardando', 'Extrai y_t do contexto e calcula o erro exato e_t = y_t - ŷ.');
+      setCamadaUI('270', 'Aguardando', 'Se |e_t| < δ, corta o ciclo em 0 ms e poupa chamadas de API.');
+      setCamadaUI('360', 'Aguardando', 'Calcula nível L_t e tendência T_t via suavização dupla em JS puro.');
+      setCamadaUI('540', 'Aguardando', 'Recalibra α_t via regra delta s_t = sinal(e_t · e_ant) em [0.05, 0.95].');
+      setCamadaUI('720', 'Aguardando', 'Calcula ŷ_{t+1} = L_t + φ·T_t, aplica trava u_t = clip(e_t·α_t, -U_max, U_max) e emite diretriz.');
 
-      document.getElementById("resetConfirmBar").style.display = "none";
-      document.getElementById("decisionBanner").style.display = "none";
-      document.getElementById("memoryRestoredBadge").style.display = "none";
-
-      atualizarPainelSuperior();
-      atualizarGrafico();
-      for (var i = 1; i <= 5; i++) {
-        setAgentUI(i, "", "Aguardando", "Pronto para novo ciclo.");
-      }
+      atualizarUI();
+      exibirAlerta('Memória de ciclos zerada e fase reiniciada em 0°.', 'success');
     }
 
-    window.onload = inicializarApp;
+    window.onload = carregarEstado;
   </script>
 </body>
 </html>
